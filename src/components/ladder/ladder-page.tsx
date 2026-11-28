@@ -20,7 +20,7 @@ import { RoleFilter } from "./role-filter";
 import { ServerSwitch } from "./server-switch";
 import { UpdateCountdown } from "./update-countdown";
 
-const FALLBACK_SPLASH = "Jinx";
+const SPLASH = "AurelionSol";
 // Shares mislead while the nightly pass is still filling roles in
 const MIN_KNOWN_ROLES = 0.5;
 
@@ -60,13 +60,10 @@ export function LadderPage({ platform }: { platform: Platform }) {
 	}, [data]);
 	const refresh = useCallback(() => void refetch(), [refetch]);
 	const [podium, table] = [rows.slice(0, 3), rows.slice(3)];
-	// The #1 player's most played recent champion sets the backdrop, so it changes per server and per day
-	const leaderChampion = data?.rows[0]?.championIds[0];
-	const splash = (leaderChampion !== undefined && champions?.[leaderChampion]?.id) || FALLBACK_SPLASH;
 
 	return (
 		<>
-			<HeroBanner splashUrl={getChampionSplash(splash)} objectPosition="center 20%" className="border-b">
+			<HeroBanner splashUrl={getChampionSplash(SPLASH)} objectPosition="center 20%" className="border-b">
 				<div className="mx-auto max-w-6xl space-y-4 px-4 pt-6 pb-8">
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<div>
