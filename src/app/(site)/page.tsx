@@ -1,12 +1,12 @@
 import { changelogs } from "@/components/changelog/registry";
-import { FreeRotation } from "@/components/home/free-rotation";
 import { HomeHero } from "@/components/home/home-hero";
+import { LadderCard } from "@/components/home/ladder-card";
 import { NewSkins } from "@/components/home/new-skins";
 import { RecentlySearched } from "@/components/home/recently-searched";
 import { StreamWidgetPromo } from "@/components/home/stream-widget-promo";
 import { WhatsNew } from "@/components/home/whats-new";
 
-/** Home (design B): hero search, the stream widget, then recently searched, free rotation and what's new, and this patch's new skins. */
+/** Home (design B): hero search, the stream widget, then recently searched, the SoloQ leaderboard and what's new, and this patch's new skins. */
 export default function Home() {
 	return (
 		<>
@@ -16,7 +16,7 @@ export default function Home() {
 			</div>
 			<div className="mx-auto grid max-w-6xl gap-4 px-4 py-8 lg:grid-cols-3">
 				<RecentlySearched />
-				<FreeRotation />
+				<LadderCard />
 				<WhatsNew entries={changelogs.slice(0, 2)} />
 			</div>
 			<div className="mx-auto max-w-6xl px-4 pb-10">

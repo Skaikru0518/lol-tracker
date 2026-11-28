@@ -1,4 +1,3 @@
-import { type Champion } from "@/lib/game/icon-helpers";
 import { formatRankLabel } from "@/lib/game/rank-calculator";
 import { type RecentSearch } from "@/lib/validators/recent-searches";
 
@@ -10,10 +9,3 @@ export function recentSearchRank(r: RecentSearch): string {
 }
 
 /** Free-rotation champion ids as champions, sorted by name; ids the map doesn't know yet are skipped. */
-export function rotationChampions(ids: number[], champions: Record<number, Champion> | undefined): Champion[] {
-	if (!champions) return [];
-	return ids
-		.map((id) => champions[id])
-		.filter((c): c is Champion => !!c)
-		.sort((a, b) => a.name.localeCompare(b.name));
-}

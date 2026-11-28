@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, Trophy } from "lucide-react";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 import { SearchSpotlight } from "@/components/layout/search-spotlight";
@@ -74,6 +74,14 @@ export default function Navbar() {
 						</button>
 					)}
 
+					<Link
+						href="/leaderboard"
+						aria-label="Leaderboard"
+						className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+					>
+						<Trophy className="size-4" />
+						<span className="hidden md:inline">Leaderboard</span>
+					</Link>
 					<ThemeToggle />
 				</div>
 			</header>
