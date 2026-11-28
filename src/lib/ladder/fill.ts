@@ -5,8 +5,8 @@ import { RiotApiError } from "@/lib/riot/riot";
 import { ladder } from "./ladder";
 import { type LadderEntry } from "./order";
 
+// Both top 100s fit in one run; the pause keeps the shared europe budget free for match loading
 const BUDGET = 200;
-// Spread over about 10 minutes so the shared europe budget keeps room for match loading
 const PAUSE_MS = 3000;
 const DELETE_CHUNK = 5000;
 const STALE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -34,7 +34,7 @@ export function namesToPrune(stored: string[], current: Set<string>): string[] {
 	return current.size === 0 ? [] : stored.filter((puuid) => !current.has(puuid));
 }
 
-/** One cron run: look up missing or stale Riot IDs for the ladders and drop names of players no longer on them. */
+/** After the daily ladder refresh: look up missing or stale Riot IDs of both top 100s and drop names of players no longer on them. */
 export async function fillLadderNames(now: Date = new Date(), pauseMs = PAUSE_MS): Promise<{ looked: number; saved: number; pruned: number }> {
 	const ladders = (await Promise.all(PLATFORM_LIST.map((p) => ladder(p)))).map((l) => l.entries);
 	const puuids = [...new Set(ladders.flat().map((e) => e.puuid))];

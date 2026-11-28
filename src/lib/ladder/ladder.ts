@@ -16,9 +16,18 @@ const cache = new Map<Platform, Ladder>();
 const inFlight = new Map<Platform, Promise<Ladder>>();
 const failed = new Map<Platform, { at: number; error: unknown }>();
 
+export const LADDER_SIZE = 100;
+
+/** The top 100: one Challenger call, plus Grandmaster and Master only while Challenger is still filling up after a reset. */
 async function fetchLadder(platform: Platform, fetchLeague: FetchLeague, now: number): Promise<Ladder> {
-	const leagues = await Promise.all(LADDER_TIERS.map(async (tier) => [tier, (await fetchLeague(platform, tier.toLowerCase() as Lowercase<LadderTier>, "RANKED_SOLO_5x5")).entries] as const));
-	return { entries: buildLadder(Object.fromEntries(leagues) as Record<LadderTier, ApexLeagueEntry[]>), updatedAt: now };
+	const leagues: Record<LadderTier, ApexLeagueEntry[]> = { CHALLENGER: [], GRANDMASTER: [], MASTER: [] };
+	let count = 0;
+	for (const tier of LADDER_TIERS) {
+		if (count >= LADDER_SIZE) break;
+		leagues[tier] = (await fetchLeague(platform, tier.toLowerCase() as Lowercase<LadderTier>, "RANKED_SOLO_5x5")).entries;
+		count += leagues[tier].length;
+	}
+	return { entries: buildLadder(leagues).slice(0, LADDER_SIZE), updatedAt: now };
 }
 
 /** The platform's Solo/Duo ladder from the cache; fetched only when empty or a day old, a failed fetch keeps the previous one and is retried after 2 minutes. */
