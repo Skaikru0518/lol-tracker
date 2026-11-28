@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /** All / one role; each role's share of the top 100 shows once enough roles are known. */
 export function RoleFilter({ value, onChange, shares }: { value: Role | null; onChange: (role: Role | null) => void; shares: Record<Role, number> | null }) {
 	const button = (active: boolean) =>
-		cn("flex h-8 w-9 items-center justify-center rounded-md transition-colors", active ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary" : "text-muted-foreground opacity-60 hover:bg-accent/50 hover:opacity-100");
+		cn("flex h-8 w-9 items-center justify-center rounded-md transition-colors", active ? "bg-primary/35 text-foreground" : "text-muted-foreground opacity-60 hover:bg-accent/50 hover:opacity-100");
 	return (
 		<div className="flex items-start gap-0.5 rounded-lg border bg-card/80 p-1 backdrop-blur-sm">
 			<button type="button" onClick={() => onChange(null)} className={button(value === null)} aria-pressed={value === null} aria-label="All roles">

@@ -13,7 +13,7 @@ export function ServerSwitch({ value }: { value: Platform }) {
 					aria-current={p === value ? "page" : undefined}
 					className={cn(
 						"rounded-md px-3 py-1 text-xs font-semibold transition-colors",
-						p === value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+						p === value ? "bg-primary/35 text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
 					)}
 				>
 					{PLATFORMS[p].label}
