@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { type LadderRow } from "@/lib/validators/ladder";
 
 export function RoleBadge({ row }: { row: LadderRow }) {
-	if (!row.role) return <span className="text-3xs text-muted-foreground">—</span>;
+	if (!row.role) return null;
 	return (
 		<span className="flex flex-col items-center">
 			<img src={getRoleIcon(row.role)} alt={row.role} width={18} height={18} className="size-4.5 opacity-80" />

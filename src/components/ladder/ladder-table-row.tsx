@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RankEmblem } from "@/components/ui/rank-emblem";
-import { RANK_COLORS, type Champion } from "@/lib/game/icon-helpers";
+import { type Champion } from "@/lib/game/icon-helpers";
 import { toSummonerSlug } from "@/lib/game/riot-id";
 import { cn } from "@/lib/utils";
 import { type LadderRow } from "@/lib/validators/ladder";
@@ -26,8 +26,8 @@ export function LadderTableRow({ row, champions, version }: { row: LadderRow; ch
 			</span>
 			<span className="flex items-center gap-1.5">
 				<RankEmblem tier={row.tier} size={22} />
-				<span className="text-sm font-bold tabular-nums" style={{ color: RANK_COLORS[row.tier] }}>
-					{row.leaguePoints} LP
+				<span className="text-sm font-bold tabular-nums text-foreground">
+					{row.leaguePoints} <span className="text-3xs font-normal text-muted-foreground">LP</span>
 				</span>
 			</span>
 			<WinrateBar row={row} className="hidden md:flex" />
