@@ -12,7 +12,7 @@ export const ladderRowSchema = z.object({
 	tagLine: z.string().nullable(),
 });
 
-export const ladderPageSchema = z.object({ rows: z.array(ladderRowSchema), total: z.number(), updatedAt: z.number() });
+export const ladderPageSchema = z.object({ rows: z.array(ladderRowSchema), total: z.number(), updatedAt: z.number(), nextUpdateAt: z.number().nullable() });
 
 export type LadderRow = z.infer<typeof ladderRowSchema>;
 export type LadderPage = z.infer<typeof ladderPageSchema>;

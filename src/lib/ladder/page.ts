@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/server/db";
+import { getAppSetting } from "@/lib/server/app-settings";
 import { type Platform } from "@/lib/game/platforms";
 import { type LadderPage } from "@/lib/validators/ladder";
 import { ladder } from "./ladder";
 import { pickName } from "./names";
 import { type LadderEntry } from "./order";
+import { LADDER_RUN_KEY, nextUpdateAt } from "./schedule";
 
 export function slicePage(entries: LadderEntry[], start: number, count: number): LadderEntry[] {
 	return entries.slice(start, start + count);
@@ -19,15 +21,17 @@ export async function ladderPage(platform: Platform, start: number, count: numbe
 	const { entries, updatedAt } = await ladder(platform);
 	const page = slicePage(entries, start, count);
 	const puuids = page.map((e) => e.puuid);
-	const [accounts, names] = await Promise.all([
+	const [accounts, names, lastRun] = await Promise.all([
 		prisma.account.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true } }),
 		prisma.ladderName.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true } }),
+		getAppSetting(LADDER_RUN_KEY),
 	]);
 	const byPuuid = <T extends { puuid: string }>(rows: T[]) => new Map(rows.map((r) => [r.puuid, r]));
 	const [accountOf, nameOf] = [byPuuid(accounts), byPuuid(names)];
 	return {
 		total: entries.length,
 		updatedAt,
+		nextUpdateAt: nextUpdateAt(lastRun === null ? null : Number(lastRun)),
 		rows: page.map((e) => {
 			const name = pickName(accountOf.get(e.puuid) ?? null, nameOf.get(e.puuid) ?? null);
 			return {

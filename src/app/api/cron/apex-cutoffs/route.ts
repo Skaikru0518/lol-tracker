@@ -3,6 +3,9 @@ import { isAuthorizedCronRequest } from "@/lib/server/cron-auth";
 import { withApiLog } from "@/lib/server/log";
 import { PLATFORM_LIST } from "@/lib/game/platforms";
 import { forceRefreshApexCutoffs } from "@/lib/summoner/profile/apex-cutoffs-store";
+import { forceRefreshLadder } from "@/lib/ladder/ladder";
+import { LADDER_RUN_KEY } from "@/lib/ladder/schedule";
+import { setAppSetting } from "@/lib/server/app-settings";
 
 async function getHandler(req: Request) {
 	if (!isAuthorizedCronRequest(req)) {
@@ -10,7 +13,12 @@ async function getHandler(req: Request) {
 	}
 	try {
 		const cutoffs = Object.fromEntries(await Promise.all(PLATFORM_LIST.map(async (p) => [p, await forceRefreshApexCutoffs(p)] as const)));
-		return NextResponse.json({ ok: true, cutoffs });
+		// The leaderboard refreshes with the cutoffs: Master+ is re-sorted once a day, and its countdown reads this run's time
+		const ladders = await Promise.allSettled(PLATFORM_LIST.map((p) => forceRefreshLadder(p)));
+		const ladderOk = ladders.every((r) => r.status === "fulfilled");
+		if (ladderOk) await setAppSetting(LADDER_RUN_KEY, String(Date.now()));
+		else console.error("[cron/apex-cutoffs] ladder refresh failed:", ladders.find((r) => r.status === "rejected"));
+		return NextResponse.json({ ok: true, cutoffs, ladder: ladderOk });
 	} catch (error) {
 		console.error("[cron/apex-cutoffs] run failed:", error);
 		return NextResponse.json({ error: "Internal server error" }, { status: 500 });

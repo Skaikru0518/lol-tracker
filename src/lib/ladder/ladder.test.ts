@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ladder, resetLadderCache } from "./ladder";
+import { forceRefreshLadder, ladder, resetLadderCache } from "./ladder";
 
 const MIN = 60_000;
+const HOUR = 60 * MIN;
 
 function fakeRiot() {
 	let calls = 0;
@@ -25,20 +26,28 @@ describe("ladder", () => {
 		expect(b).toBe(a);
 	});
 
-	it("refetches after 15 minutes", async () => {
+	it("keeps the ladder until the next daily run, refetching only when it was missed", async () => {
 		const riot = fakeRiot();
 		await ladder("euw", riot.fetchLeague, () => 0);
-		await ladder("euw", riot.fetchLeague, () => 15 * MIN - 1);
+		await ladder("euw", riot.fetchLeague, () => 24 * HOUR);
 		expect(riot.calls()).toBe(3);
-		await ladder("euw", riot.fetchLeague, () => 15 * MIN + 1);
+		await ladder("euw", riot.fetchLeague, () => 25 * HOUR);
 		expect(riot.calls()).toBe(6);
+	});
+
+	it("refreshes on the daily cron even when the cache is fresh", async () => {
+		const riot = fakeRiot();
+		await ladder("euw", riot.fetchLeague, () => 0);
+		await forceRefreshLadder("euw", riot.fetchLeague, () => MIN);
+		expect(riot.calls()).toBe(6);
+		expect((await ladder("euw", riot.fetchLeague, () => 2 * MIN)).updatedAt).toBe(MIN);
 	});
 
 	it("serves the stale ladder when a refresh fails", async () => {
 		const riot = fakeRiot();
 		const first = await ladder("euw", riot.fetchLeague, () => 0);
 		riot.failNext();
-		const second = await ladder("euw", riot.fetchLeague, () => 16 * MIN);
+		const second = await ladder("euw", riot.fetchLeague, () => 25 * HOUR);
 		expect(second.entries).toEqual(first.entries);
 	});
 
@@ -52,10 +61,10 @@ describe("ladder", () => {
 		const riot = fakeRiot();
 		await ladder("euw", riot.fetchLeague, () => 0);
 		riot.failNext();
-		await ladder("euw", riot.fetchLeague, () => 16 * MIN);
-		await ladder("euw", riot.fetchLeague, () => 16 * MIN + 1000);
+		await ladder("euw", riot.fetchLeague, () => 25 * HOUR);
+		await ladder("euw", riot.fetchLeague, () => 25 * HOUR + 1000);
 		expect(riot.calls()).toBe(6);
-		await ladder("euw", riot.fetchLeague, () => 18 * MIN + 1).catch(() => undefined);
+		await ladder("euw", riot.fetchLeague, () => 25 * HOUR + 2 * MIN + 1).catch(() => undefined);
 		expect(riot.calls()).toBe(9);
 	});
 

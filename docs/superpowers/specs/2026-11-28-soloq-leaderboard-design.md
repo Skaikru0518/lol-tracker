@@ -45,9 +45,10 @@ The owner wants a dpm.lol-style SoloQ leaderboard on the site. dpm.lol's own end
 
 ### Ladder (in memory)
 
-- `ladder(platform)`: returns the ordered ladder from a per-process cache younger than 15 minutes; otherwise fetches the three leagues, builds the order, caches it. Concurrent callers share the in-flight fetch (pattern: `apexCutoffs` in `src/lib/summoner/profile/apex-cutoffs-store.ts`).
+- The ladder refreshes once a day **with the apex cutoff cron at 23:45** (owner's decision: Master+ is re-sorted daily, so the leaderboard follows the same rhythm; LP shown can be up to a day old). The cron calls `forceRefreshLadder` for both platforms and stores its run time in `AppSettings` (`LADDER_REFRESHED_AT`); the cutoffs themselves are unchanged.
+- `ladder(platform)` serves the cached ladder; it fetches only when the cache is empty (after a restart) or older than a day plus 30 minutes (a missed run). A failed fetch keeps the previous ladder and is retried at most every 2 minutes. Concurrent callers share one fetch.
 - Order: Challenger, Grandmaster, Master; inside a tier `leaguePoints` desc, then `wins` desc, then `puuid`. Position = index + 1.
-- If a league call fails, the previous cached ladder is served (stale) and the next request retries; with no cache at all, the API answers 503.
+- The leaderboard page shows "Next update in 5h 12m" (last run + 24 h); when due it shows "Updating…" and refetches every 30 seconds until the new ladder arrives.
 
 ### Names (Postgres)
 
@@ -57,10 +58,10 @@ The owner wants a dpm.lol-style SoloQ leaderboard on the site. dpm.lol's own end
 
 ### Name cron
 
-- `GET /api/cron/ladder-names` (cron-authorised), every 5 minutes (owner's choice after seeing the real ladder size: about 21,700 players).
-- Reads both platforms' ladders via `ladder(platform)`, walks them from position 1 interleaved, and fetches account-v1 for players without a Riot ID, **40 lookups per run in total**; upserts `LadderName`. With budget left, it re-fetches `LadderName` rows older than 7 days. A failed or 404 lookup is skipped; a Riot 429 stops the run.
-- Prunes `LadderName` rows whose puuid is on neither ladder.
-- Fill pace at 40 per 5 minutes: Challenger and Grandmaster of both platforms (about 2,000 players) in about 4 hours, every name in about 2 days.
+- `GET /api/cron/ladder-names` (cron-authorised), every 30 minutes; it answers at once and works after the response (`after()`), with a guard against overlapping runs.
+- Reads both platforms' ladders via `ladder(platform)`, walks them from position 1 interleaved, and fetches account-v1 for players without a Riot ID, **200 lookups per run, one every 3 seconds** (about 10 minutes); upserts `LadderName`. With budget left, it re-fetches `LadderName` rows older than 7 days. A failed or 404 lookup is skipped; a Riot 429 stops the run.
+- Prunes `LadderName` rows whose puuid is on neither ladder: the stored puuids are diffed in memory and deleted by id in chunks (a `NOT IN` over ~21,700 puuids would be split by Prisma); an empty ladder set prunes nothing.
+- Fill pace at 200 per 30 minutes: Challenger and Grandmaster of both platforms (about 2,000 players) in about 5 hours, all ~21,700 in about 2–3 days.
 
 ### API
 

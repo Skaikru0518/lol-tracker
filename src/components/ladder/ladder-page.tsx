@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo } from "react";
+import { Fragment, useCallback, useMemo } from "react";
 import { Panel } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,21 +9,22 @@ import { useLadderPages } from "@/hooks/useLadder";
 import { type Platform } from "@/lib/game/platforms";
 import { formatRankLabel } from "@/lib/game/rank-calculator";
 import { mergeLadderPages } from "@/lib/ladder/merge";
-import { timeAgo } from "@/lib/shared/format";
 import { LadderRow } from "./ladder-row";
 import { ServerTabs } from "./server-tabs";
+import { UpdateCountdown } from "./update-countdown";
 
 /** The platform's Solo/Duo ladder, 50 at a time, Challenger into Grandmaster into Master. */
 export function LadderPage({ platform }: { platform: Platform }) {
-	const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useLadderPages(platform);
+	const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage, refetch } = useLadderPages(platform);
 	const rows = useMemo(() => mergeLadderPages(data?.pages.map((p) => p.rows) ?? []), [data]);
-	const updatedAt = data?.pages[0]?.updatedAt;
+	const nextUpdateAt = data?.pages[0]?.nextUpdateAt ?? null;
+	const refresh = useCallback(() => void refetch(), [refetch]);
 
 	return (
 		<div className="mx-auto max-w-4xl space-y-3 px-4 py-6">
 			<div className="flex items-baseline justify-between gap-3">
 				<h1 className="text-xl font-bold text-foreground">Leaderboard</h1>
-				{updatedAt && <span className="text-xs text-muted-foreground">Updated {timeAgo(updatedAt)}</span>}
+				<UpdateCountdown nextUpdateAt={nextUpdateAt} onDue={refresh} />
 			</div>
 			<Panel className="overflow-hidden">
 				<ServerTabs value={platform} hrefFor={(p) => `/leaderboard/${p}`} />

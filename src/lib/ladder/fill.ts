@@ -5,7 +5,10 @@ import { RiotApiError } from "@/lib/riot/riot";
 import { ladder } from "./ladder";
 import { type LadderEntry } from "./order";
 
-const BUDGET = 40;
+const BUDGET = 200;
+// Spread over about 10 minutes so the shared europe budget keeps room for match loading
+const PAUSE_MS = 3000;
+const DELETE_CHUNK = 5000;
 const STALE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Unnamed players top-down, platforms taking turns, then stale names, at most `budget`. */
@@ -26,8 +29,13 @@ export function planLookups(ladders: LadderEntry[][], named: Set<string>, stale:
 	return picked;
 }
 
+/** Stored names no longer on either ladder; an empty ladder set (a bad Riot response) prunes nothing. */
+export function namesToPrune(stored: string[], current: Set<string>): string[] {
+	return current.size === 0 ? [] : stored.filter((puuid) => !current.has(puuid));
+}
+
 /** One cron run: look up missing or stale Riot IDs for the ladders and drop names of players no longer on them. */
-export async function fillLadderNames(now: Date = new Date()): Promise<{ looked: number; saved: number; pruned: number }> {
+export async function fillLadderNames(now: Date = new Date(), pauseMs = PAUSE_MS): Promise<{ looked: number; saved: number; pruned: number }> {
 	const ladders = (await Promise.all(PLATFORM_LIST.map((p) => ladder(p)))).map((l) => l.entries);
 	const puuids = [...new Set(ladders.flat().map((e) => e.puuid))];
 	const [accounts, stored] = await Promise.all([
@@ -39,7 +47,8 @@ export async function fillLadderNames(now: Date = new Date()): Promise<{ looked:
 	const lookups = planLookups(ladders, named, stale);
 
 	let saved = 0;
-	for (const puuid of lookups) {
+	for (const [i, puuid] of lookups.entries()) {
+		if (i > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
 		try {
 			const { gameName, tagLine } = await getAccountByPuuid(puuid);
 			await prisma.ladderName.upsert({ where: { puuid }, update: { gameName, tagLine }, create: { puuid, gameName, tagLine } });
@@ -49,6 +58,11 @@ export async function fillLadderNames(now: Date = new Date()): Promise<{ looked:
 			if (!(error instanceof RiotApiError)) throw error;
 		}
 	}
-	const { count: pruned } = await prisma.ladderName.deleteMany({ where: { puuid: { notIn: puuids } } });
+	// Diffed here and deleted by id: a NOT IN over every ladder puuid would be split by Prisma past its bind limit
+	const pruneIds = namesToPrune((await prisma.ladderName.findMany({ select: { puuid: true } })).map((r) => r.puuid), new Set(puuids));
+	let pruned = 0;
+	for (let i = 0; i < pruneIds.length; i += DELETE_CHUNK) {
+		pruned += (await prisma.ladderName.deleteMany({ where: { puuid: { in: pruneIds.slice(i, i + DELETE_CHUNK) } } })).count;
+	}
 	return { looked: lookups.length, saved, pruned };
 }

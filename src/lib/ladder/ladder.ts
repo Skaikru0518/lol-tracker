@@ -1,8 +1,10 @@
 import { type Platform } from "@/lib/game/platforms";
 import { getApexLeague, type ApexLeagueEntry } from "@/lib/riot/apex";
 import { buildLadder, LADDER_TIERS, type LadderEntry, type LadderTier } from "./order";
+import { DAY_MS } from "./schedule";
 
-const TTL_MS = 15 * 60 * 1000;
+// The daily cron refreshes the ladder; visitors only fetch when the cache is empty or that run was missed
+const TTL_MS = DAY_MS + 30 * 60 * 1000;
 // Only a Riot 429 pauses the limiter, so outages are throttled here: one retry per 2 minutes, not one per visitor
 const RETRY_MS = 2 * 60 * 1000;
 
@@ -19,7 +21,7 @@ async function fetchLadder(platform: Platform, fetchLeague: FetchLeague, now: nu
 	return { entries: buildLadder(Object.fromEntries(leagues) as Record<LadderTier, ApexLeagueEntry[]>), updatedAt: now };
 }
 
-/** The platform's Solo/Duo ladder, refreshed at most every 15 minutes; a failed refresh keeps serving the previous one and is retried after 2 minutes. */
+/** The platform's Solo/Duo ladder from the cache; fetched only when empty or a day old, a failed fetch keeps the previous one and is retried after 2 minutes. */
 export function ladder(platform: Platform, fetchLeague: FetchLeague = getApexLeague, now: () => number = Date.now): Promise<Ladder> {
 	const cached = cache.get(platform);
 	if (cached && now() - cached.updatedAt < TTL_MS) return Promise.resolve(cached);
@@ -42,6 +44,15 @@ export function ladder(platform: Platform, fetchLeague: FetchLeague = getApexLea
 		inFlight.set(platform, pending);
 	}
 	return pending;
+}
+
+/** The daily cron's refresh: always fetches; on failure the previous ladder stays and the error is thrown. */
+export async function forceRefreshLadder(platform: Platform, fetchLeague: FetchLeague = getApexLeague, now: () => number = Date.now): Promise<Ladder> {
+	await inFlight.get(platform)?.catch(() => undefined);
+	const fresh = await fetchLadder(platform, fetchLeague, now());
+	cache.set(platform, fresh);
+	failed.delete(platform);
+	return fresh;
 }
 
 export function resetLadderCache(): void {
