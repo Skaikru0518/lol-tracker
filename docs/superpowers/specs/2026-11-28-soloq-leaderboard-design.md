@@ -57,10 +57,10 @@ The owner wants a dpm.lol-style SoloQ leaderboard on the site. dpm.lol's own end
 
 ### Name cron
 
-- `GET /api/cron/ladder-names` (cron-authorised), every 15 minutes.
+- `GET /api/cron/ladder-names` (cron-authorised), every 5 minutes (owner's choice after seeing the real ladder size: about 21,700 players).
 - Reads both platforms' ladders via `ladder(platform)`, walks them from position 1 interleaved, and fetches account-v1 for players without a Riot ID, **40 lookups per run in total**; upserts `LadderName`. With budget left, it re-fetches `LadderName` rows older than 7 days. A failed or 404 lookup is skipped; a Riot 429 stops the run.
 - Prunes `LadderName` rows whose puuid is on neither ladder.
-- Fill pace: Challenger and Grandmaster of both platforms (about 1,700 players) in roughly 11 hours, Master over the following days.
+- Fill pace at 40 per 5 minutes: Challenger and Grandmaster of both platforms (about 2,000 players) in about 4 hours, every name in about 2 days.
 
 ### API
 
