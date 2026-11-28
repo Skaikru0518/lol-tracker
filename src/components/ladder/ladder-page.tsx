@@ -37,7 +37,7 @@ function Cutoff({ label, tier, lp }: { label: string; tier: string; lp: number |
 /** Lowest LP still in Challenger and Grandmaster, from the daily cut-off run. */
 function Cutoffs({ challenger, grandmaster }: { challenger: number | null; grandmaster: number | null }) {
 	return (
-		<div className="flex flex-col gap-1 rounded-lg border bg-card/80 px-3 py-2 backdrop-blur-sm sm:flex-row sm:items-center sm:gap-4">
+		<div className="flex w-full flex-col gap-1 rounded-lg border bg-card/80 px-3 py-2 backdrop-blur-sm sm:w-auto sm:flex-row sm:items-center sm:gap-4">
 			<span className="text-3xs font-semibold uppercase tracking-wide text-muted-foreground">Cut-off</span>
 			<div className="flex items-center gap-4">
 				<Cutoff label="Challenger" tier="CHALLENGER" lp={challenger} />
