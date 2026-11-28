@@ -39,8 +39,10 @@ function Cutoffs({ challenger, grandmaster }: { challenger: number | null; grand
 	return (
 		<div className="flex flex-col gap-1 rounded-lg border bg-card/80 px-3 py-2 backdrop-blur-sm sm:flex-row sm:items-center sm:gap-4">
 			<span className="text-3xs font-semibold uppercase tracking-wide text-muted-foreground">Cut-off</span>
-			<Cutoff label="Challenger" tier="CHALLENGER" lp={challenger} />
-			<Cutoff label="Grandmaster" tier="GRANDMASTER" lp={grandmaster} />
+			<div className="flex items-center gap-4">
+				<Cutoff label="Challenger" tier="CHALLENGER" lp={challenger} />
+				<Cutoff label="Grandmaster" tier="GRANDMASTER" lp={grandmaster} />
+			</div>
 		</div>
 	);
 }
