@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { namesToPrune, planLookups } from "./fill";
+import { namesToPrune, planEnrichment, planLookups } from "./fill";
 import { type LadderEntry } from "./order";
 
 const row = (puuid: string, position: number): LadderEntry => ({ position, puuid, tier: "CHALLENGER", leaguePoints: 1000, wins: 1, losses: 1 });
@@ -25,5 +25,19 @@ describe("namesToPrune", () => {
 
 	it("prunes nothing when the ladders came back empty", () => {
 		expect(namesToPrune(["a", "b"], new Set())).toEqual([]);
+	});
+});
+
+describe("planEnrichment", () => {
+	const now = new Date("2026-11-29T00:00:00Z");
+	const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
+
+	it("picks players without details or with day-old ones, paired with their server", () => {
+		const ladders = { euw: [row("a", 1), row("b", 2)], eune: [row("c", 1)] };
+		const checked = new Map([["a", hoursAgo(2)], ["b", hoursAgo(30)]]);
+		expect(planEnrichment(ladders, checked, now)).toEqual([
+			{ platform: "euw", puuid: "b" },
+			{ platform: "eune", puuid: "c" },
+		]);
 	});
 });

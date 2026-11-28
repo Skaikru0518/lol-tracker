@@ -89,6 +89,10 @@ export function getObjectiveIcon(monsterType: string) {
 	return `https://raw.communitydragon.org/latest/game/assets/ux/minimap/icons/${name}.png`;
 }
 
+export function getRoleIcon(role: string): string {
+	return `https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-${role.toLowerCase()}.png`;
+}
+
 export function getBuildingIcon(buildingType: string) {
 	const name = buildingType === "INHIBITOR_BUILDING" ? "inhibitor" : "tower";
 	return `https://raw.communitydragon.org/latest/game/assets/ux/minimap/icons/${name}.png`;

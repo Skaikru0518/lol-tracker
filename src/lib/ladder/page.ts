@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/server/db";
 import { getAppSetting } from "@/lib/server/app-settings";
+import { cachedApexCutoffs } from "@/lib/summoner/profile/apex-cutoffs-store";
 import { type Platform } from "@/lib/game/platforms";
 import { type LadderPage } from "@/lib/validators/ladder";
 import { ladder } from "./ladder";
@@ -21,10 +22,11 @@ export async function ladderPage(platform: Platform, start: number, count: numbe
 	const { entries, updatedAt } = await ladder(platform);
 	const page = slicePage(entries, start, count);
 	const puuids = page.map((e) => e.puuid);
-	const [accounts, names, lastRun] = await Promise.all([
+	const [accounts, names, lastRun, cutoffs] = await Promise.all([
 		prisma.account.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true } }),
-		prisma.ladderName.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true } }),
+		prisma.ladderName.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true, role: true, roleShare: true, championIds: true } }),
 		getAppSetting(LADDER_RUN_KEY),
+		cachedApexCutoffs(platform),
 	]);
 	const byPuuid = <T extends { puuid: string }>(rows: T[]) => new Map(rows.map((r) => [r.puuid, r]));
 	const [accountOf, nameOf] = [byPuuid(accounts), byPuuid(names)];
@@ -32,13 +34,18 @@ export async function ladderPage(platform: Platform, start: number, count: numbe
 		total: entries.length,
 		updatedAt,
 		nextUpdateAt: nextUpdateAt(lastRun === null ? null : Number(lastRun)),
+		cutoffs: { challenger: cutoffs.RANKED_SOLO_5x5?.challenger ?? null, grandmaster: cutoffs.RANKED_SOLO_5x5?.grandmaster ?? null },
 		rows: page.map((e) => {
-			const name = pickName(accountOf.get(e.puuid) ?? null, nameOf.get(e.puuid) ?? null);
+			const stored = nameOf.get(e.puuid);
+			const name = pickName(accountOf.get(e.puuid) ?? null, stored ?? null);
 			return {
 				...e,
 				winRate: winRate(e.wins, e.losses),
 				gameName: name?.gameName ?? null,
 				tagLine: name?.tagLine ?? null,
+				role: stored?.role ?? null,
+				roleShare: stored?.roleShare ?? null,
+				championIds: stored?.championIds ?? [],
 			};
 		}),
 	};
