@@ -68,8 +68,8 @@ The owner wants a dpm.lol-style SoloQ leaderboard on the site. dpm.lol's own end
 
 ### Pages
 
-- `/leaderboard` in `src/app/(site)/leaderboard/`, linked from the navbar: platform switch (default from the existing platform preference), "Updated N min ago", rows, "Load more" until `total`; rows never duplicate when the ladder refreshes between pages (dedupe by puuid).
-- Home page: the ladder card takes Free Rotation's slot in `src/app/(site)/page.tsx`, fetching `count=5`. Free Rotation becomes unused and is deleted with its hook, API route, lib and validator (builder's call: dead code).
+- `/leaderboard/[server]` (`eune` | `euw`) in `src/app/(site)/leaderboard/[server]/` (owner's request); any other server value → 404. `/leaderboard` redirects to `/leaderboard/eune` (`DEFAULT_PLATFORM`) and is the navbar link. The server tabs on the page are links to the two URLs. The page shows "Updated N min ago", rows, "Load more" until `total`; rows never duplicate when the ladder refreshes between pages (dedupe by puuid).
+- Home page: the ladder card takes Free Rotation's slot in `src/app/(site)/page.tsx`, fetching `count=5`; its tabs switch in place and "Full leaderboard →" links to `/leaderboard/<selected server>`. Free Rotation becomes unused and is deleted with its hook, API route, lib and validator (builder's call: dead code).
 - Mobile: rank, icon, name, LP stay; W/L and win rate move under the name below `sm`.
 
 ## Left to the builder

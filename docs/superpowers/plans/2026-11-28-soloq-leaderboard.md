@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A Solo/Duo ladder (Challenger → Grandmaster → Master) for EUW and EUNE on `/leaderboard`, paged by 50, and a top-5 ladder card on the home page in place of Free Rotation.
+**Goal:** A Solo/Duo ladder (Challenger → Grandmaster → Master) for EUW and EUNE on `/leaderboard/[server]` (eune | euw), paged by 50, and a top-5 ladder card on the home page in place of Free Rotation.
 
 **Architecture:** The ladder order lives in a per-process 15-minute cache filled from Riot league-v4 on demand; only Riot IDs are stored, in a small `LadderName` table filled by a cron. One public API route serves pages of rows joined with stored names and icons.
 
@@ -97,17 +97,17 @@
 ### Task 4: Leaderboard page and home card
 
 **Files:**
-- Create: `src/hooks/useLadder.ts`, `src/app/(site)/leaderboard/page.tsx`, `src/components/ladder/ladder-page.tsx`, `src/components/ladder/ladder-row.tsx`, `src/components/ladder/server-tabs.tsx`, `src/components/home/ladder-card.tsx`, `src/lib/ladder/merge.ts`
+- Create: `src/hooks/useLadder.ts`, `src/app/(site)/leaderboard/page.tsx` (redirect to `/leaderboard/${DEFAULT_PLATFORM}`), `src/app/(site)/leaderboard/[server]/page.tsx` (`notFound()` unless `isPlatform(server)`), `src/components/ladder/ladder-page.tsx`, `src/components/ladder/ladder-row.tsx`, `src/components/ladder/server-tabs.tsx`, `src/components/home/ladder-card.tsx`, `src/lib/ladder/merge.ts`
 - Modify: `src/app/(site)/page.tsx` (ladder card replaces `<FreeRotation />`), `src/components/layout/navbar.tsx` (link "Leaderboard")
 - Delete: `src/components/home/free-rotation.tsx`, `src/hooks/useRotation.ts`, `src/app/api/rotation/route.ts`, `src/lib/home/rotation.ts`, `src/lib/home/rotation.test.ts`, `src/lib/validators/rotation.ts`, `src/lib/riot/rotation.ts` (each only after `grep` shows no other user)
 - Test: `src/lib/ladder/merge.test.ts`
 
 **Interfaces:**
 - Consumes: Task 3 schemas and route; `readPlatformPreference`/`subscribePlatformPreference`; `RankEmblem`, `getSummonerIcon`, `toSummonerSlug`.
-- Produces: `useLadderPages(platform)` (infinite query, key `["ladder", platform]`, 50 per page, `getNextPageParam` from `total`); `useLadderTop(platform, count = 5)` (key `["ladder-top", platform]`); `mergeLadderPages(pages: LadderRow[][]): LadderRow[]` (dedupe by puuid, first wins); `ServerTabs({ value, onChange })`; `LadderRow({ row, version, compact? })`.
+- Produces: `useLadderPages(platform)` (infinite query, key `["ladder", platform]`, 50 per page, `getNextPageParam` from `total`); `useLadderTop(platform, count = 5)` (key `["ladder-top", platform]`); `mergeLadderPages(pages: LadderRow[][]): LadderRow[]` (dedupe by puuid, first wins); `ServerTabs({ value, onChange?, hrefFor? })` (links when `hrefFor` is given — the page; buttons with `onChange` — the home card); `LadderRow({ row, version, compact? })`.
 
 - [ ] **Step 1: Write failing test** `merge.test.ts`: `drops a player repeated on the next page`.
 - [ ] **Step 2:** `pnpm vitest run src/lib/ladder/merge.test.ts` — FAIL.
-- [ ] **Step 3: Implement** `mergeLadderPages`, the hooks, `ServerTabs` (EUW/EUNE tabs with flags, active tab highlighted, as in the owner's screenshot), `LadderRow` (rank, icon or default, name + `#tag` underneath or the placeholder "Name loading…" without a link, tier emblem, LP, win-rate chip; W/L under the name below `sm`), the leaderboard page (tabs, "Updated N min ago", rows, tier label where `tier` changes, "Load more" until `total`), the home card (tabs, top 5 with the compact row, "Full leaderboard →"), the navbar link, and delete Free Rotation's files.
-- [ ] **Step 4:** `pnpm tsc --noEmit`, `pnpm vitest run` (whole suite), `pnpm eslint src/components/ladder src/components/home src/hooks/useLadder.ts "src/app/(site)"` — clean. Browser check once at desktop and 375px: home card and `/leaderboard` with one "Load more".
+- [ ] **Step 3: Implement** `mergeLadderPages`, the hooks, `ServerTabs` (EUW/EUNE tabs with flags, active tab highlighted, as in the owner's screenshot), `LadderRow` (rank, icon or default, name + `#tag` underneath or the placeholder "Name loading…" without a link, tier emblem, LP, win-rate chip; W/L under the name below `sm`), the leaderboard page (tabs linking to `/leaderboard/eune` and `/leaderboard/euw`, "Updated N min ago", rows, tier label where `tier` changes, "Load more" until `total`), the home card (tabs switching in place, top 5 with the compact row, "Full leaderboard →" to `/leaderboard/<selected>`), the navbar link to `/leaderboard`, and delete Free Rotation's files.
+- [ ] **Step 4:** `pnpm tsc --noEmit`, `pnpm vitest run` (whole suite), `pnpm eslint src/components/ladder src/components/home src/hooks/useLadder.ts "src/app/(site)"` — clean. Browser check once at desktop and 375px: home card, `/leaderboard` redirecting to `/leaderboard/eune`, one "Load more", the EUW tab, and `/leaderboard/kr` → 404.
 - [ ] **Step 5: Commit** `git add -A src/hooks/useLadder.ts "src/app/(site)/leaderboard" src/components/ladder src/components/home src/lib/ladder/merge.ts src/lib/ladder/merge.test.ts "src/app/(site)/page.tsx" src/components/layout/navbar.tsx src/hooks/useRotation.ts src/app/api/rotation src/lib/home/rotation.ts src/lib/home/rotation.test.ts src/lib/validators/rotation.ts src/lib/riot/rotation.ts && git commit -m "feat(ladder): leaderboard page and home card; remove Free Rotation"`
