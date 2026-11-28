@@ -20,5 +20,5 @@ export function UpdateCountdown({ nextUpdateAt, onDue }: { nextUpdateAt: number 
 	}, [due, now, onDue]);
 
 	if (nextUpdateAt === null) return null;
-	return <span className="text-xs text-muted-foreground">{left ? `Next update in ${left}` : "Updating…"}</span>;
+	return <span className="text-xs text-muted-foreground">{left ? `Ladder update in ${left}` : "Updating…"}</span>;
 }
