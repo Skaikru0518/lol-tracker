@@ -1,19 +1,16 @@
 import Link from "next/link";
 import { RankEmblem } from "@/components/ui/rank-emblem";
-import { getSummonerIcon, RANK_COLORS } from "@/lib/game/icon-helpers";
+import { RANK_COLORS } from "@/lib/game/icon-helpers";
 import { toSummonerSlug } from "@/lib/game/riot-id";
 import { cn } from "@/lib/utils";
 import { type LadderRow as Row } from "@/lib/validators/ladder";
 
-const DEFAULT_ICON = 29;
-
 /** One ladder player; without a stored Riot ID the row shows a placeholder and does not link. */
-export function LadderRow({ row, version, compact = false }: { row: Row; version: string; compact?: boolean }) {
+export function LadderRow({ row, compact = false }: { row: Row; compact?: boolean }) {
 	const named = row.gameName !== null && row.tagLine !== null;
 	const body = (
 		<>
 			<span className={cn("w-7 shrink-0 text-center text-sm font-bold tabular-nums", row.position <= 3 ? "text-gold" : "text-muted-foreground")}>{row.position}</span>
-			<img src={getSummonerIcon(version, row.profileIconId ?? DEFAULT_ICON)} alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg" />
 			<div className="min-w-0 flex-1 leading-tight">
 				<p className={cn("truncate text-sm font-semibold", named ? "text-foreground" : "italic text-muted-foreground")}>{named ? row.gameName : "Name loading…"}</p>
 				{named && <p className="truncate text-3xs text-muted-foreground">#{row.tagLine}</p>}

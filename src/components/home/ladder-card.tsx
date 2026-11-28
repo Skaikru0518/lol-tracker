@@ -7,23 +7,23 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LadderRow } from "@/components/ladder/ladder-row";
 import { ServerTabs } from "@/components/ladder/server-tabs";
-import { useDDragonVersion } from "@/hooks/useDDragonVersion";
 import { useLadderTop } from "@/hooks/useLadder";
 import { readPlatformPreference, subscribePlatformPreference } from "@/lib/home/platform-preference";
 import { DEFAULT_PLATFORM, type Platform } from "@/lib/game/platforms";
 
-/** Top 5 of the SoloQ ladder with a server switch, linking to the full leaderboard. */
+const SHOWN = 6;
+
+/** Top 6 of the SoloQ ladder with a server switch, linking to the full leaderboard. */
 export function LadderCard() {
 	const preferred = useSyncExternalStore(subscribePlatformPreference, readPlatformPreference, () => DEFAULT_PLATFORM);
 	const [picked, setPicked] = useState<Platform | null>(null);
 	const platform = picked ?? preferred;
-	const { data: version } = useDDragonVersion();
-	const { data, isLoading, isError } = useLadderTop(platform);
+	const { data, isLoading, isError } = useLadderTop(platform, SHOWN);
 
 	return (
 		<Panel className="overflow-hidden">
 			<PanelHeader
-				title="SoloQ Leaderboard"
+				title="Leaderboard"
 				actions={
 					<Link href={`/leaderboard/${platform}`} className="text-xs font-medium text-primary hover:underline">
 						Full leaderboard &rarr;
@@ -31,9 +31,9 @@ export function LadderCard() {
 				}
 			/>
 			<ServerTabs value={platform} onChange={setPicked} />
-			{isLoading || !version ? (
+			{isLoading ? (
 				<div className="space-y-2 p-3">
-					{Array.from({ length: 5 }, (_, i) => (
+					{Array.from({ length: SHOWN }, (_, i) => (
 						<Skeleton key={i} className="h-11" />
 					))}
 				</div>
@@ -42,7 +42,7 @@ export function LadderCard() {
 			) : (
 				<div className="divide-y divide-border/50">
 					{data.rows.map((row) => (
-						<LadderRow key={row.puuid} row={row} version={version} compact />
+						<LadderRow key={row.puuid} row={row} compact />
 					))}
 				</div>
 			)}

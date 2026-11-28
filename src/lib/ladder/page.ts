@@ -14,18 +14,17 @@ export function winRate(wins: number, losses: number): number {
 	return games > 0 ? Math.round((wins / games) * 100) : 0;
 }
 
-/** One page of the ladder with Riot IDs and icons from Postgres. */
+/** One page of the ladder with Riot IDs from Postgres. */
 export async function ladderPage(platform: Platform, start: number, count: number): Promise<LadderPage> {
 	const { entries, updatedAt } = await ladder(platform);
 	const page = slicePage(entries, start, count);
 	const puuids = page.map((e) => e.puuid);
-	const [accounts, names, summoners] = await Promise.all([
+	const [accounts, names] = await Promise.all([
 		prisma.account.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true } }),
 		prisma.ladderName.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, gameName: true, tagLine: true } }),
-		prisma.summoner.findMany({ where: { puuid: { in: puuids } }, select: { puuid: true, profileIconId: true } }),
 	]);
 	const byPuuid = <T extends { puuid: string }>(rows: T[]) => new Map(rows.map((r) => [r.puuid, r]));
-	const [accountOf, nameOf, iconOf] = [byPuuid(accounts), byPuuid(names), byPuuid(summoners)];
+	const [accountOf, nameOf] = [byPuuid(accounts), byPuuid(names)];
 	return {
 		total: entries.length,
 		updatedAt,
@@ -36,7 +35,6 @@ export async function ladderPage(platform: Platform, start: number, count: numbe
 				winRate: winRate(e.wins, e.losses),
 				gameName: name?.gameName ?? null,
 				tagLine: name?.tagLine ?? null,
-				profileIconId: iconOf.get(e.puuid)?.profileIconId ?? null,
 			};
 		}),
 	};
