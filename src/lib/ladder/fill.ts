@@ -6,6 +6,8 @@ import { type Platform } from "@/lib/game/platforms";
 import { RiotApiError } from "@/lib/riot/riot";
 import { ladder } from "./ladder";
 import { type LadderEntry } from "./order";
+import { withRiotRetry } from "./retry";
+import { runExclusive } from "./run-guard";
 import { mainRole, recentChampions } from "./roles";
 
 // Both top 100s fit in one run; the pause keeps the shared europe budget free for match loading
@@ -58,7 +60,7 @@ export async function fillLadderNames(now: Date = new Date(), pauseMs = PAUSE_MS
 	for (const [i, puuid] of lookups.entries()) {
 		if (i > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
 		try {
-			const { gameName, tagLine } = await getAccountByPuuid(puuid);
+			const { gameName, tagLine } = await withRiotRetry(() => getAccountByPuuid(puuid));
 			await prisma.ladderName.upsert({ where: { puuid }, update: { gameName, tagLine }, create: { puuid, gameName, tagLine } });
 			saved++;
 		} catch (error) {
@@ -89,7 +91,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Position and champion of the player in their last solo games, newest first: stored matches come from Postgres, the rest from Riot without storing them. */
 async function recentGames(puuid: string, pauseMs: number): Promise<{ position: string; championId: number }[]> {
-	const ids = await getMatchIdsByPuuid(puuid, ROLE_GAMES, 0, { queue: SOLO_QUEUE });
+	const ids = await withRiotRetry(() => getMatchIdsByPuuid(puuid, ROLE_GAMES, 0, { queue: SOLO_QUEUE }));
 	const stored = await prisma.$queryRaw<{ matchId: string; position: string | null; championId: number }[]>`
 		SELECT m."matchId", p->>'teamPosition' AS position, (p->>'championId')::int AS "championId"
 		FROM "Match" m, jsonb_array_elements(m.data->'info'->'participants') p
@@ -104,7 +106,7 @@ async function recentGames(puuid: string, pauseMs: number): Promise<{ position: 
 			continue;
 		}
 		await pause(pauseMs);
-		const me = (await getMatchById(id)).info.participants.find((p) => p.puuid === puuid);
+		const me = (await withRiotRetry(() => getMatchById(id))).info.participants.find((p) => p.puuid === puuid);
 		if (me) games.push({ position: me.teamPosition, championId: me.championId });
 	}
 	return games;
@@ -148,4 +150,15 @@ export async function enrichLadderPlayers(now: Date = new Date(), pauseMs = MATC
 export async function refreshLadderDetails(): Promise<{ names: Awaited<ReturnType<typeof fillLadderNames>>; details: Awaited<ReturnType<typeof enrichLadderPlayers>> }> {
 	const names = await fillLadderNames();
 	return { names, details: await enrichLadderPlayers() };
+}
+
+/** Starts the fill unless one is already running (manual and daily runs share the Riot budget); the caller keeps `done` alive with after(). */
+export function startLadderDetails(label: string): { started: boolean; done: Promise<unknown> } {
+	return runExclusive(async () => {
+		try {
+			console.log(`[${label}] ladder details:`, JSON.stringify(await refreshLadderDetails()));
+		} catch (error) {
+			console.error(`[${label}] ladder details failed:`, error);
+		}
+	});
 }
