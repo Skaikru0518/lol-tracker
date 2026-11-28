@@ -16,15 +16,12 @@ export function LadderRow({ row, version, compact = false }: { row: Row; version
 			<img src={getSummonerIcon(version, row.profileIconId ?? DEFAULT_ICON)} alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg" />
 			<div className="min-w-0 flex-1 leading-tight">
 				<p className={cn("truncate text-sm font-semibold", named ? "text-foreground" : "italic text-muted-foreground")}>{named ? row.gameName : "Name loading…"}</p>
-				<p className="truncate text-3xs text-muted-foreground">
-					{named && `#${row.tagLine}`}
-					{!compact && (
-						<span className="sm:hidden">
-							{named && " · "}
-							{row.wins}W {row.losses}L
-						</span>
-					)}
-				</p>
+				{named && <p className="truncate text-3xs text-muted-foreground">#{row.tagLine}</p>}
+				{!compact && (
+					<p className="text-3xs text-muted-foreground tabular-nums sm:hidden">
+						{row.wins}W {row.losses}L
+					</p>
+				)}
 			</div>
 			<span className="flex shrink-0 items-center gap-1.5">
 				<RankEmblem tier={row.tier} size={compact ? 22 : 26} />

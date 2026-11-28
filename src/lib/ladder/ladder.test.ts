@@ -47,4 +47,23 @@ describe("ladder", () => {
 		riot.failNext();
 		await expect(ladder("euw", riot.fetchLeague, () => 0)).rejects.toThrow();
 	});
+
+	it("waits two minutes after a failed refresh before calling Riot again", async () => {
+		const riot = fakeRiot();
+		await ladder("euw", riot.fetchLeague, () => 0);
+		riot.failNext();
+		await ladder("euw", riot.fetchLeague, () => 16 * MIN);
+		await ladder("euw", riot.fetchLeague, () => 16 * MIN + 1000);
+		expect(riot.calls()).toBe(6);
+		await ladder("euw", riot.fetchLeague, () => 18 * MIN + 1).catch(() => undefined);
+		expect(riot.calls()).toBe(9);
+	});
+
+	it("does not retry a cold failure on every request", async () => {
+		const riot = fakeRiot();
+		riot.failNext();
+		await expect(ladder("euw", riot.fetchLeague, () => 0)).rejects.toThrow();
+		await expect(ladder("euw", riot.fetchLeague, () => 1000)).rejects.toThrow();
+		expect(riot.calls()).toBe(3);
+	});
 });
