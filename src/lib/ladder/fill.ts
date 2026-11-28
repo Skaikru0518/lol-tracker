@@ -131,11 +131,9 @@ export async function enrichLadderPlayers(now: Date = new Date(), pauseMs = MATC
 			const role = mainRole(games.map((g) => g.position));
 			const championIds = recentChampions(games.map((g) => g.championId));
 			const details = { championIds, role: role?.role ?? null, roleShare: role?.share ?? null, enrichedAt: now };
-			await prisma.ladderName.upsert({
-				where: { puuid },
-				update: details,
-				create: { puuid, gameName: account!.gameName, tagLine: account!.tagLine, ...details },
-			});
+			// Most ladder players have a LadderName row but no Account; only a missing row needs the Account's name
+			if (hasRow.has(puuid)) await prisma.ladderName.update({ where: { puuid }, data: details });
+			else if (account) await prisma.ladderName.create({ data: { puuid, gameName: account.gameName, tagLine: account.tagLine, ...details } });
 			saved++;
 		} catch (error) {
 			if (error instanceof RiotApiError && [401, 403, 429].includes(error.status)) break;
