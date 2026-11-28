@@ -160,6 +160,14 @@ model MatchBadge {
   @@unique([matchId, puuid, badgeId])
 }
 
+/// Riot IDs of SoloQ ladder players; kept apart from Account so the ranked and achievement crons never pick them up.
+model LadderName {
+  puuid     String   @id
+  gameName  String
+  tagLine   String
+  updatedAt DateTime @updatedAt
+}
+
 model AppSettings {
   id    String @id @default(cuid())
   key   String @unique
