@@ -36,6 +36,7 @@ export function MatchRowExpanded({
 
 	const fullMatch = (
 		<Link
+			prefetch={false}
 			href={`/match/${match.metadata.matchId}?puuid=${puuid}`}
 			onClick={(e) => e.stopPropagation()}
 			className="font-medium text-primary hover:underline"

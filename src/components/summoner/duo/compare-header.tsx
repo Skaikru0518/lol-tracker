@@ -10,7 +10,7 @@ import { type DuoSidePayload } from "@/lib/validators/duo";
 
 function Side({ side, version, linked, team }: { side: DuoSidePayload; version: string; linked: boolean; team: "blue" | "red" }) {
 	const name = side.tagLine && linked ? (
-		<Link href={`/summoner/${toSummonerSlug(side.gameName, side.tagLine)}`} className="hover:text-primary">
+		<Link prefetch={false} href={`/summoner/${toSummonerSlug(side.gameName, side.tagLine)}`} className="hover:text-primary">
 			{side.gameName}
 		</Link>
 	) : (

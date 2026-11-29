@@ -21,6 +21,7 @@ export default function SearchHistory() {
 				return (
 					<Link
 						key={item.riotId}
+						prefetch={false}
 						href={`/summoner/${toSummonerSlug(riotId.gameName, riotId.tagLine)}`}
 						className="inline-flex h-7 items-center rounded-full border bg-card px-3 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
 					>

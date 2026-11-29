@@ -26,7 +26,7 @@ export function SharedGamesList({ shared, puuid, version }: { shared: Shared[]; 
 		<ul className="divide-y divide-border/50">
 			{shared.map((g) => (
 				<li key={g.matchId}>
-					<Link href={`/match/${g.matchId}?puuid=${puuid}`} className="flex items-center gap-2 px-3 py-2 transition-colors hover:bg-accent/40 sm:gap-3 sm:px-4">
+					<Link prefetch={false} href={`/match/${g.matchId}?puuid=${puuid}`} className="flex items-center gap-2 px-3 py-2 transition-colors hover:bg-accent/40 sm:gap-3 sm:px-4">
 						<span className={cn("w-9 shrink-0 text-2xs font-bold", g.win ? "text-win" : "text-loss")}>{g.win ? "WIN" : "LOSS"}</span>
 						<Side side={g.player} crowned={g.crown === "player"} version={version} align="left" />
 						<Side side={g.friend} crowned={g.crown === "friend"} version={version} align="right" />

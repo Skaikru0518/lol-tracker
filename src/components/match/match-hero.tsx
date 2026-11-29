@@ -38,6 +38,7 @@ export function MatchHero({
 			<div className="flex min-h-36 flex-col justify-end gap-1 p-5">
 				{player && (
 					<Link
+						prefetch={false}
 						href={`/summoner/${toSummonerSlug(player.riotIdGameName, player.riotIdTagline)}`}
 						className="mb-auto text-xs font-medium text-primary hover:underline"
 					>

@@ -40,6 +40,7 @@ export function ArenaScoreboard({
 							<div key={p.puuid} className="flex min-w-0 items-center gap-2 text-xs">
 								<ChampionIcon version={version} championName={p.championName} size={22} />
 								<Link
+									prefetch={false}
 									href={`/summoner/${toSummonerSlug(p.riotIdGameName, p.riotIdTagline)}`}
 									onClick={(e) => e.stopPropagation()}
 									className={cn("truncate font-medium hover:text-primary", p.puuid === highlightPuuid ? "text-gold" : "text-foreground")}

@@ -33,7 +33,7 @@ export function RecentlySearched() {
 				<ul className="divide-y divide-border/50">
 					{data.map((r) => (
 						<li key={r.puuid}>
-							<Link href={`/summoner/${toSummonerSlug(r.gameName, r.tagLine)}`} className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/40">
+							<Link prefetch={false} href={`/summoner/${toSummonerSlug(r.gameName, r.tagLine)}`} className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/40">
 								{version && r.profileIconId !== null ? (
 									<img src={getSummonerIcon(version, r.profileIconId)} alt="" width={28} height={28} className="size-7 rounded-md" />
 								) : (

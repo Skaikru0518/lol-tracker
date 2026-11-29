@@ -59,6 +59,7 @@ export function ScoreboardRow({
 			</div>
 			<div className={cn("w-24 min-w-0 leading-tight @max-sm:flex-1 @sm:w-28", side === "red" && "@[44rem]/scoreboard:text-right")}>
 				<Link
+					prefetch={false}
 					href={`/summoner/${toSummonerSlug(p.riotIdGameName, p.riotIdTagline)}`}
 					onClick={(e) => e.stopPropagation()}
 					className={cn("block truncate text-xs font-semibold hover:text-primary", highlighted ? "text-gold" : "text-foreground")}

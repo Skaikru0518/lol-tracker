@@ -58,7 +58,7 @@ export function LiveRow({
 				{icon(secondary && getRuneIcon(secondary.icon), secondary?.name ?? "Secondary tree")}
 			</div>
 			<div className={cn("min-w-0 flex-1 leading-tight", side === "red" && "text-right")}>
-				<Link href={`/summoner/${riotIdToSlug(p.riotId)}`} className={cn("block truncate text-sm font-semibold hover:text-primary", highlighted ? "text-gold" : "text-foreground")}>
+				<Link prefetch={false} href={`/summoner/${riotIdToSlug(p.riotId)}`} className={cn("block truncate text-sm font-semibold hover:text-primary", highlighted ? "text-gold" : "text-foreground")}>
 					{p.riotId}
 				</Link>
 				<p className="truncate text-2xs text-muted-foreground">
