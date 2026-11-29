@@ -45,7 +45,7 @@ export type Level = z.infer<typeof levelSchema>;
 export const rankCheckSchema = z.object({
 	current: levelSchema,
 	games: z.array(
-		z.object({ matchId: z.string(), gameCreation: z.number(), win: z.boolean(), championName: z.string(), kills: z.number(), deaths: z.number(), assists: z.number(), level: levelSchema }),
+		z.object({ matchId: z.string(), gameCreation: z.number(), win: z.boolean(), championName: z.string(), kills: z.number(), deaths: z.number(), assists: z.number(), level: levelSchema, base: z.number() }),
 	),
 	landing: z.object({ above: z.number(), at: z.number(), below: z.number() }),
 	winsVsLosses: z.object({ win: levelSchema.nullable(), loss: levelSchema.nullable(), gapDivisions: z.number().nullable() }),

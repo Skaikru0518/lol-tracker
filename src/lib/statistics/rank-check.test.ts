@@ -88,6 +88,23 @@ describe("climbReadiness", () => {
 	});
 });
 
+describe("a player who climbed during the season", () => {
+	const goldBack: LPSnapshot = { id: "g", tier: "GOLD", rank: "I", lp: 0, wins: null, losses: null, createdAt: new Date(NOW - 100 * DAY).toISOString() };
+	const climbed = (totals: number[]) => input(setup(totals), { current: { tier: "EMERALD", rank: "III", leaguePoints: 40 }, snapshots: [goldBack] });
+
+	it("judges each game against the rank at that time, not today's", () => {
+		const result = rankCheck(climbed([73, 73, 73]));
+		expect(result.games.map((g) => g.base)).toEqual([1500, 1500, 1500]);
+		expect(result.landing).toEqual({ above: 100, at: 0, below: 0 });
+	});
+
+	it("readiness and champion levels use the same per-game comparison", () => {
+		const readiness = climbReadiness(climbed(Array(20).fill(73)));
+		expect(readiness.champions[0].divisions).toBe(1);
+		expect(readiness.score).toBe(81);
+	});
+});
+
 describe("readinessScore", () => {
 	it("weights performance, MMR and form", () => {
 		expect(readinessScore({ divisions: 1, mmrDivisions: 0.5, recentWinRate: 55, lpChange: 86 })).toBe(72);

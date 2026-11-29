@@ -9,13 +9,18 @@ const TIER_LP = 400;
 const label = (tier: string) => tier.charAt(0) + tier.slice(1).toLowerCase();
 
 export function LandingChart({ rank, puuid }: { rank: RankCheckPayload; puuid: string }) {
-	const levels = [...rank.games.map((g) => g.level.absolute), rank.current.absolute];
+	const levels = rank.games.flatMap((g) => [g.level.absolute, g.base]);
 	const lo = Math.floor((Math.min(...levels) - 100) / TIER_LP) * TIER_LP;
 	const hi = Math.ceil((Math.max(...levels) + 100) / TIER_LP) * TIER_LP;
 	const times = rank.games.map((g) => g.gameCreation);
 	const [t0, t1] = [Math.min(...times), Math.max(...times)];
 	const x = (t: number) => LEFT + (t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - LEFT - 6);
 	const y = (lp: number) => H - ((lp - lo) / Math.max(hi - lo, 1)) * (H - 10);
+	// Step line of the rank each game was judged against, oldest first
+	const rankLine = [...rank.games]
+		.sort((a, b) => a.gameCreation - b.gameCreation)
+		.flatMap((g, i, all) => [`${x(g.gameCreation)},${y(g.base + 50)}`, ...(all[i + 1] && all[i + 1].base !== g.base ? [`${x(all[i + 1].gameCreation)},${y(g.base + 50)}`] : [])])
+		.join(" ");
 	const tiers = Array.from({ length: (hi - lo) / TIER_LP }, (_, i) => lo + i * TIER_LP);
 
 	return (
@@ -31,9 +36,9 @@ export function LandingChart({ rank, puuid }: { rank: RankCheckPayload; puuid: s
 							</text>
 						</g>
 					))}
-					<rect x={LEFT} width={W - LEFT} y={y(rank.current.absolute + 100)} height={y(rank.current.absolute) - y(rank.current.absolute + 100)} className="fill-primary/20" />
+					<polyline points={rankLine} fill="none" className="stroke-primary/60" strokeWidth="7" strokeLinejoin="round" />
 					{rank.games.map((g) => {
-						const diff = g.level.absolute - rank.current.absolute;
+						const diff = g.level.absolute - g.base;
 						return (
 							<a key={g.matchId} href={`/match/${g.matchId}?puuid=${puuid}`}>
 								<title>{`${g.championName} · ${g.kills}/${g.deaths}/${g.assists} · ${label(g.level.tier)} ${g.level.rank}`}</title>
@@ -49,7 +54,7 @@ export function LandingChart({ rank, puuid }: { rank: RankCheckPayload; puuid: s
 					</text>
 				</svg>
 				<p className="mt-2 rounded-md border bg-muted/40 px-2.5 py-2 text-2xs">
-					<b className="text-win">{rank.landing.above}%</b> of your games above {label(rank.current.tier)} {rank.current.rank}, <b className="text-loss">{rank.landing.below}%</b> below.
+					<b className="text-win">{rank.landing.above}%</b> of your games above the rank you had at the time, <b className="text-loss">{rank.landing.below}%</b> below. The purple line is your rank over the season.
 				</p>
 			</PanelBody>
 		</Panel>

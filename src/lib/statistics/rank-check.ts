@@ -66,6 +66,8 @@ function levelGames({ games, scores, puuid, current, snapshots, cutoff, now }: R
 		const result = performanceRank(base, score.score, cutoff);
 		// toAbsoluteLp folds every apex tier onto Master, so apex levels keep their raw LP
 		const absolute = isApex(result.tier) ? Math.max(performanceAbsolute(base, score.score), APEX_START) : toAbsoluteLp(result.tier, result.rank, 0);
+		// The rank the game was judged against: a climber's early games must not be held against today's rank
+		const baseAbsolute = toAbsoluteLp(base.tier, base.rank, isApex(base.tier) ? base.lp : 0);
 		return [
 			{
 				matchId: game.matchId,
@@ -76,16 +78,19 @@ function levelGames({ games, scores, puuid, current, snapshots, cutoff, now }: R
 				deaths: me.deaths,
 				assists: me.assists,
 				level: { absolute, tier: result.tier, rank: result.rank },
+				base: baseAbsolute,
 			},
 		];
 	});
 	return { currentAbsolute, levelled };
 }
 
-/** The Rank check panels: where each game lands against the current rank, and wins against losses. */
+const gap = (g: { level: { absolute: number }; base: number }) => g.level.absolute - g.base;
+
+/** The Rank check panels: where each game lands against the rank at the time, and wins against losses. */
 export function rankCheck(input: RankCheckInput): RankCheckPayload {
 	const { currentAbsolute, levelled } = levelGames(input);
-	const diffs = levelled.map((g) => g.level.absolute - currentAbsolute);
+	const diffs = levelled.map(gap);
 	const winMedian = median(levelled.filter((g) => g.win).map((g) => g.level.absolute));
 	const lossMedian = median(levelled.filter((g) => !g.win).map((g) => g.level.absolute));
 	return {
@@ -104,15 +109,15 @@ export function rankCheck(input: RankCheckInput): RankCheckPayload {
 	};
 }
 
-/** Climb readiness and each champion's level, both as divisions against the player's own rank so no tier is named. */
+/** Climb readiness and each champion's level, both as divisions against the rank each game was played at, so no tier is named. */
 export function climbReadiness(input: RankCheckInput): ReadinessPayload {
-	const { currentAbsolute, levelled } = levelGames(input);
-	const divisionsOf = (absolute: number) => Math.round(((absolute - currentAbsolute) / DIVISION) * 10) / 10;
+	const { levelled } = levelGames(input);
+	const divisionsOf = (diff: number) => Math.round((diff / DIVISION) * 10) / 10;
 	const byChampion = new Map<string, number[]>();
-	for (const g of levelled) byChampion.set(g.championName, [...(byChampion.get(g.championName) ?? []), g.level.absolute]);
+	for (const g of levelled) byChampion.set(g.championName, [...(byChampion.get(g.championName) ?? []), gap(g)]);
 	const champions = [...byChampion.entries()]
-		.filter(([, levels]) => levels.length >= MIN_CHAMPION_GAMES)
-		.map(([championName, levels]) => ({ championName, games: levels.length, divisions: divisionsOf(mean(levels)) }))
+		.filter(([, diffs]) => diffs.length >= MIN_CHAMPION_GAMES)
+		.map(([championName, diffs]) => ({ championName, games: diffs.length, divisions: divisionsOf(mean(diffs)) }))
 		.sort((a, b) => b.games - a.games)
 		.slice(0, MAX_CHAMPIONS)
 		.sort((a, b) => b.divisions - a.divisions);
@@ -120,7 +125,7 @@ export function climbReadiness(input: RankCheckInput): ReadinessPayload {
 	if (levelled.length < MIN_READINESS_GAMES) return { score: null, label: null, games: levelled.length, champions };
 	const recent = levelled.slice(0, RECENT_GAMES);
 	const score = readinessScore({
-		divisions: (mean(levelled.map((g) => g.level.absolute)) - currentAbsolute) / DIVISION,
+		divisions: mean(levelled.map(gap)) / DIVISION,
 		// The MMR estimate includes LP, so it is measured against the full current rank, not the division floor
 		mmrDivisions: input.mmr ? (input.mmr.absolute - toAbsoluteLp(input.current.tier, input.current.rank, input.current.leaguePoints)) / DIVISION : null,
 		recentWinRate: percent(recent.filter((g) => g.win).length, recent.length),
