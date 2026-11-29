@@ -11,7 +11,7 @@ const changelog: ChangelogEntry = {
 			category: "feature",
 			title: "Statistics tab",
 			description:
-				"A new profile tab built from every stored game of the season: your playstyle on your main role with strengths and things to work on, the teammates you win and lose with, and patterns by role, game length, losing streaks and map side. Filter by Ranked Solo, Flex, 5s or all games, for the season or your last 50 or 20.",
+				"A new profile tab built from every stored game of the season: your playstyle on your main role with strengths and things to work on, the teammates you win and lose with, a climb readiness score with your level on each champion, and patterns by role, game length, losing streaks and map side. Filter by Ranked Solo, Flex, 5s or all games, for the season or your last 50 or 20.",
 		},
 		{
 			category: "feature",
