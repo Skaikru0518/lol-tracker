@@ -9,6 +9,7 @@ import { buildTabHref, isTabActive } from "@/lib/ui/tabs";
 export interface TabItem {
 	label: string;
 	segment: string | null;
+	badge?: string;
 }
 
 /** Link tab bar for nested routes; render it from the owning layout. */
@@ -45,6 +46,7 @@ export function TabsNav({
 						)}
 					>
 						{tab.label}
+						{tab.badge && <sup className="ml-1 text-3xs font-bold text-primary">{tab.badge}</sup>}
 					</Link>
 				);
 			})}

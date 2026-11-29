@@ -7,6 +7,7 @@ export const SUMMONER_TABS: readonly TabItem[] = [
 	{ label: "Champions", segment: "champions" },
 	{ label: "LP History", segment: "lp" },
 	{ label: "Duo", segment: "duo" },
+	{ label: "Statistics", segment: "statistics", badge: "NEW" },
 	{ label: "Achievements", segment: "achievements" },
 ];
 

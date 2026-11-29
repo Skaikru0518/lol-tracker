@@ -55,4 +55,22 @@ describe("playstyle", () => {
 		expect(result.strengths[0]).toEqual({ category: "teamfight", metric: "damageShare", value: 0.3, percentile: 78 });
 		expect(result.weaknesses[0]).toEqual({ category: "objectives", metric: "epicKills", value: 0.4, percentile: 35 });
 	});
+
+	it("a best-of group counts once, at the metric that scored", () => {
+		const list = games(5);
+		const s = flat({
+			laning: { score: 20 },
+			objectives: { score: 30 },
+			teamfight: {
+				score: 10,
+				metrics: [
+					{ id: "damageShare", value: 0.12, percentile: 24 },
+					{ id: "healShieldPerMin", value: 310, percentile: 70 },
+					{ id: "killParticipation", value: 0.55, percentile: 40 },
+				],
+			},
+		});
+		const result = playstyle(list, Object.fromEntries(list.map((g) => [g.matchId, s])), ME)!;
+		expect(result.weaknesses[0]).toMatchObject({ category: "teamfight", metric: "killParticipation" });
+	});
 });

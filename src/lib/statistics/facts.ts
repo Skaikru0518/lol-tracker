@@ -27,7 +27,11 @@ const METRIC_TEXT: Record<MetricId, { kind: Kind; unit: string }> = {
 	controlWards: { kind: "count", unit: "control wards/game" },
 };
 
-const number = (value: number) => (Math.abs(value) >= 10 ? String(Math.round(Math.abs(value))) : (Math.round(Math.abs(value) * 10) / 10).toString());
+const number = (value: number) => {
+	const abs = Math.abs(value);
+	if (abs >= 10) return String(Math.round(abs));
+	return String(abs < 1 ? Math.round(abs * 100) / 100 : Math.round(abs * 10) / 10);
+};
 
 export function metricText(metric: MetricId, value: number): string {
 	const { kind, unit } = METRIC_TEXT[metric];

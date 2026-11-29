@@ -9,6 +9,7 @@ describe("metricText", () => {
 		expect(metricText("goldDiffPerMin", 12.4)).toBe("+12 gold/min vs lane opponent");
 		expect(metricText("epicKills", 0.4)).toBe("0.4 dragons and barons/game");
 		expect(metricText("goldPerMin", 412.3)).toBe("412 gold/min");
+		expect(metricText("deathsPerMin", 0.14)).toBe("0.14 deaths/min");
 	});
 });
 

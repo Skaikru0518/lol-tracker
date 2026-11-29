@@ -1,5 +1,5 @@
 import { type PerformanceScore } from "@/lib/performance/score";
-import { CATEGORIES, type CategoryId, type MetricId } from "@/lib/performance/weights";
+import { CATEGORIES, CATEGORY_BEST_OF, type CategoryId, type MetricId } from "@/lib/performance/weights";
 import { type Fact, type PlaystylePayload } from "@/lib/validators/statistics";
 import { mainRole, playerOf, type StatsGame } from "./window";
 
@@ -17,8 +17,12 @@ function fact(category: CategoryId, scores: PerformanceScore[], pick: "best" | "
 			byMetric.set(m.id, entry);
 		}
 	}
-	const ranked = [...byMetric.entries()]
-		.map(([metric, e]) => ({ metric, value: Math.round(mean(e.values) * 100) / 100, percentile: Math.round(mean(e.percentiles)) }))
+	const all = [...byMetric.entries()].map(([metric, e]) => ({ metric, value: Math.round(mean(e.values) * 100) / 100, percentile: Math.round(mean(e.percentiles)) }));
+	// Like the scoring, a best-of group (damage dealt / taken / healing) only counts through its best metric
+	const group = CATEGORY_BEST_OF[category] ?? [];
+	const groupBest = all.filter((m) => group.includes(m.metric)).sort((a, b) => b.percentile - a.percentile)[0];
+	const ranked = all
+		.filter((m) => !group.includes(m.metric) || m === groupBest)
 		.sort((a, b) => (pick === "best" ? b.percentile - a.percentile : a.percentile - b.percentile));
 	// A category without metric detail still names itself; the UI then shows only its label
 	return ranked[0] ? { category, ...ranked[0] } : { category, metric: "kda", value: 0, percentile: 50 };
