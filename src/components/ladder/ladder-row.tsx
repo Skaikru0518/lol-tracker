@@ -43,7 +43,7 @@ export function LadderRow({ row, compact = false }: { row: Row; compact?: boolea
 	);
 	const className = "flex items-center gap-2.5 px-3 py-2 sm:gap-3 sm:px-4";
 	return named ? (
-		<Link href={`/summoner/${toSummonerSlug(row.gameName!, row.tagLine!)}`} className={cn(className, "transition-colors hover:bg-accent/40")}>
+		<Link href={`/summoner/${toSummonerSlug(row.gameName!, row.tagLine!)}`} prefetch={false} className={cn(className, "transition-colors hover:bg-accent/40")}>
 			{body}
 		</Link>
 	) : (

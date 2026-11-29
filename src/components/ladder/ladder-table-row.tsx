@@ -40,7 +40,7 @@ export function LadderTableRow({ row, champions, version }: { row: LadderRow; ch
 	);
 	const className = cn(TABLE_COLUMNS, "px-3 py-2 sm:px-4");
 	return named ? (
-		<Link href={`/summoner/${toSummonerSlug(row.gameName!, row.tagLine!)}`} className={cn(className, "transition-colors hover:bg-accent/40")}>
+		<Link href={`/summoner/${toSummonerSlug(row.gameName!, row.tagLine!)}`} prefetch={false} className={cn(className, "transition-colors hover:bg-accent/40")}>
 			{body}
 		</Link>
 	) : (

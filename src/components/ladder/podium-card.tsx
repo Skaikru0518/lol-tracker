@@ -41,7 +41,7 @@ export function PodiumCard({ row, place, champions, version }: { row: LadderRow;
 	);
 	const className = "flex flex-col gap-2.5 rounded-lg border bg-card/85 p-3 backdrop-blur-sm";
 	return named ? (
-		<Link href={`/summoner/${toSummonerSlug(row.gameName!, row.tagLine!)}`} className={cn(className, "transition-colors hover:border-primary/50")}>
+		<Link href={`/summoner/${toSummonerSlug(row.gameName!, row.tagLine!)}`} prefetch={false} className={cn(className, "transition-colors hover:border-primary/50")}>
 			{body}
 		</Link>
 	) : (
