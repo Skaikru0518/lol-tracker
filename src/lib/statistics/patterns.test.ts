@@ -65,6 +65,18 @@ describe("tiltRows", () => {
 	});
 });
 
+describe("tiltRows sessions", () => {
+	it("a break of over an hour starts a new streak", () => {
+		const HOUR = 3_600_000;
+		const at = (created: number, win: boolean) => game(`g${created}`, { win, created, minutes: 30 });
+		// oldest first: L, L (same evening), then two days later W
+		const list = [at(2 * 24 * HOUR, true), at(HOUR, false), at(0, false)];
+		const { rows } = tiltRows(list, ME);
+		expect(rows.find((r) => r.id === "l1")!.games).toBe(1);
+		expect(rows.find((r) => r.id === "l2")!.games).toBe(0);
+	});
+});
+
 describe("sideStats", () => {
 	it("treats missing objectives as not first", () => {
 		const blueFirst = game("a", { teams: [{ teamId: 100, firstBlood: true, firstDragon: true, firstTower: false }] });

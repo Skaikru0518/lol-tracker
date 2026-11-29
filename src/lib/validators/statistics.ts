@@ -48,7 +48,8 @@ export const rankCheckSchema = z.object({
 		z.object({ matchId: z.string(), gameCreation: z.number(), win: z.boolean(), championName: z.string(), kills: z.number(), deaths: z.number(), assists: z.number(), level: levelSchema, base: z.number() }),
 	),
 	landing: z.object({ above: z.number(), at: z.number(), below: z.number() }),
-	winsVsLosses: z.object({ win: levelSchema.nullable(), loss: levelSchema.nullable(), gapDivisions: z.number().nullable() }),
+	// Medians in divisions against the rank each game was played at
+	winsVsLosses: z.object({ win: z.number().nullable(), loss: z.number().nullable(), gapDivisions: z.number().nullable() }),
 });
 export type RankCheckPayload = z.infer<typeof rankCheckSchema>;
 

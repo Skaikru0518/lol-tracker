@@ -45,9 +45,7 @@ describe("rankCheck", () => {
 
 	it("wins vs losses gap in divisions", () => {
 		const { winsVsLosses } = rankCheck(input(setup([73, 81, 89, 49, 57, 65], { wins: [true, true, true, false, false, false] })));
-		expect(winsVsLosses.win).toMatchObject({ absolute: 2100, tier: "EMERALD", rank: "III" });
-		expect(winsVsLosses.loss).toMatchObject({ absolute: 1800, tier: "PLATINUM", rank: "II" });
-		expect(winsVsLosses.gapDivisions).toBe(3);
+		expect(winsVsLosses).toEqual({ win: 2, loss: -1, gapDivisions: 3 });
 	});
 
 	it("carries no readiness or champion data", () => {
@@ -102,6 +100,15 @@ describe("a player who climbed during the season", () => {
 		const readiness = climbReadiness(climbed(Array(20).fill(73)));
 		expect(readiness.champions[0].divisions).toBe(1);
 		expect(readiness.score).toBe(81);
+	});
+
+	it("wins vs losses compare each game with the rank it was played at", () => {
+		const early = { ...goldBack };
+		const emerald: LPSnapshot = { ...goldBack, id: "e", tier: "EMERALD", rank: "III", createdAt: new Date(NOW - 3.5 * DAY).toISOString() };
+		// newest three (Emerald base) lost at -1 division, older three (Gold base) won at +1
+		const parts = setup([57, 57, 57, 73, 73, 73], { wins: [false, false, false, true, true, true] });
+		const { winsVsLosses } = rankCheck(input(parts, { current: { tier: "EMERALD", rank: "III", leaguePoints: 40 }, snapshots: [early, emerald] }));
+		expect(winsVsLosses).toEqual({ win: 1, loss: -1, gapDivisions: 2 });
 	});
 });
 

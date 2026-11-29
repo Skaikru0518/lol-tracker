@@ -91,8 +91,9 @@ const gap = (g: { level: { absolute: number }; base: number }) => g.level.absolu
 export function rankCheck(input: RankCheckInput): RankCheckPayload {
 	const { currentAbsolute, levelled } = levelGames(input);
 	const diffs = levelled.map(gap);
-	const winMedian = median(levelled.filter((g) => g.win).map((g) => g.level.absolute));
-	const lossMedian = median(levelled.filter((g) => !g.win).map((g) => g.level.absolute));
+	const toDivisions = (value: number | null) => (value === null ? null : Math.round((value / DIVISION) * 10) / 10);
+	const winMedian = toDivisions(median(levelled.filter((g) => g.win).map(gap)));
+	const lossMedian = toDivisions(median(levelled.filter((g) => !g.win).map(gap)));
 	return {
 		current: level(currentAbsolute, input.cutoff),
 		games: levelled,
@@ -102,9 +103,9 @@ export function rankCheck(input: RankCheckInput): RankCheckPayload {
 			below: percent(diffs.filter((d) => d <= -DIVISION).length, diffs.length),
 		},
 		winsVsLosses: {
-			win: winMedian === null ? null : level(winMedian, input.cutoff),
-			loss: lossMedian === null ? null : level(lossMedian, input.cutoff),
-			gapDivisions: winMedian === null || lossMedian === null ? null : Math.round((winMedian - lossMedian) / DIVISION),
+			win: winMedian,
+			loss: lossMedian,
+			gapDivisions: winMedian === null || lossMedian === null ? null : Math.round(winMedian - lossMedian),
 		},
 	};
 }

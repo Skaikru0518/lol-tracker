@@ -7,6 +7,7 @@ export const MIN_PATTERN_GAMES = 10;
 const MIN_ROLE_GAMES = 5;
 const ROLE_CHAMPIONS = 3;
 const BUCKET_STARTS = [0, 20, 25, 30, 35];
+const SESSION_BREAK_MS = 60 * 60 * 1000;
 
 type Played = { game: StatsGame; me: StatsParticipant };
 
@@ -61,13 +62,15 @@ export function lengthBuckets(games: StatsGame[], puuid: string): PatternsPayloa
 	return { buckets, averageMinutes };
 }
 
-/** Each game is filed under the streak that ended with the game before it. */
+/** Each game is filed under the streak that ended with the game before it, within one session (a break over an hour ends it). */
 export function tiltRows(games: StatsGame[], puuid: string): PatternsPayload["tilt"] {
 	const chronological = played(games, puuid).reverse();
 	const filed = new Map<string, Played[]>();
 	let streak = 0;
 	chronological.forEach((p, index) => {
-		if (index > 0) {
+		const previous = chronological[index - 1]?.game;
+		if (previous && p.game.gameCreation - (previous.gameCreation + previous.gameDuration * 1000) > SESSION_BREAK_MS) streak = 0;
+		if (streak !== 0) {
 			const state = streak >= 2 ? "w2" : streak === 1 ? "w1" : streak === -1 ? "l1" : streak === -2 ? "l2" : "l3";
 			filed.set(state, [...(filed.get(state) ?? []), p]);
 		}
