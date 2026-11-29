@@ -8,10 +8,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useStatistics } from "@/hooks/useStatistics";
 import { type StatsQueue, type StatsRange } from "@/lib/statistics/window";
+import { SHOW_SKILL_ESTIMATES } from "@/lib/shared/features";
 import { DataBar } from "./data-bar";
+import { LengthCard } from "./length-card";
 import { PlaystylePanel } from "./playstyle-panel";
+import { RankCheckSection } from "./rank-check/rank-check-section";
+import { RoleCard } from "./role-card";
+import { SideCard } from "./side-card";
 import { StatisticsToolbar } from "./statistics-toolbar";
 import { TeammatesPanel } from "./teammates-panel";
+import { TiltCard } from "./tilt-card";
 
 /** Self-improvement view over every stored game of the chosen queue and window. */
 export function StatisticsTab() {
@@ -39,6 +45,22 @@ export function StatisticsTab() {
 						<DataBar coverage={data.coverage} queue={queue} />
 						<PlaystylePanel playstyle={data.playstyle} analysed={data.coverage.analysed} />
 						<TeammatesPanel teammates={data.teammates} basePath={basePath} version={version} />
+						{SHOW_SKILL_ESTIMATES && data.rank && <RankCheckSection rank={data.rank} puuid={puuid} version={version} />}
+						<section className="space-y-3">
+							<h2 className="text-base font-semibold">Patterns</h2>
+							{data.patterns ? (
+								<div className="grid gap-4 lg:grid-cols-2">
+									<RoleCard patterns={data.patterns} version={version} />
+									<LengthCard patterns={data.patterns} />
+									<TiltCard patterns={data.patterns} />
+									<SideCard patterns={data.patterns} />
+								</div>
+							) : (
+								<Panel>
+									<EmptyState title="Not enough games yet" description="Patterns need 10+ games in this window." />
+								</Panel>
+							)}
+						</section>
 					</>
 				)}
 			</div>
