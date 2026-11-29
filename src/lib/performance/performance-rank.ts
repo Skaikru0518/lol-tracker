@@ -36,12 +36,18 @@ export function baseRankAt(
 const top = (index: number) => ({ tier: TIERS[index], rank: index >= APEX_INDEX ? "" : "I" });
 const bottom = (index: number) => ({ tier: TIERS[index], rank: index >= APEX_INDEX ? "" : "IV" });
 
+/** The game's level as one LP number before tier clamping: the base plus the score's division offset. */
+export function performanceAbsolute(base: BaseRank, score: number): number {
+	// Below Master the game is judged against the division; above it LP is what separates the tiers
+	const start = TIERS.indexOf(base.tier) >= APEX_INDEX ? toAbsoluteLp(base.tier, base.rank, base.lp) : toAbsoluteLp(base.tier, base.rank, 0);
+	const offset = Math.min(Math.max(Math.round((score - AVERAGE_SCORE) / POINTS_PER_DIVISION), -MAX_OFFSET), MAX_OFFSET);
+	return start + offset * 100;
+}
+
 export function performanceRank(base: BaseRank, score: number, cutoff: ApexCutoff | null | undefined): { tier: string; rank: string } {
 	const baseIndex = TIERS.indexOf(base.tier);
-	// Below Master the game is judged against the division; above it LP is what separates the tiers
-	const start = baseIndex >= APEX_INDEX ? toAbsoluteLp(base.tier, base.rank, base.lp) : toAbsoluteLp(base.tier, base.rank, 0);
 	const offset = Math.min(Math.max(Math.round((score - AVERAGE_SCORE) / POINTS_PER_DIVISION), -MAX_OFFSET), MAX_OFFSET);
-	const result = fromAbsoluteLp(start + offset * 100, cutoff);
+	const result = fromAbsoluteLp(performanceAbsolute(base, score), cutoff);
 	const index = TIERS.indexOf(result.tier);
 	// Missing or newer cut-offs can name a lower apex tier than the player's own; a good game never drops below it
 	if ((offset >= 0 && index < baseIndex) || (offset <= 0 && index > baseIndex)) return { tier: base.tier, rank: baseIndex >= APEX_INDEX ? "" : base.rank };
