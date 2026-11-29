@@ -6,8 +6,8 @@ import { CATEGORY_LABELS, type CategoryId } from "@/lib/performance/weights";
 import { factText } from "@/lib/statistics/facts";
 import { cn } from "@/lib/utils";
 import { type Fact, type PlaystylePayload } from "@/lib/validators/statistics";
-import { CategoryBars } from "./category-bars";
-import { RadarChart } from "./radar-chart";
+import { CategoryBars } from "@/components/shared/performance/category-bars";
+import { RadarChart } from "@/components/shared/performance/radar-chart";
 
 function FactList({ title, facts, up, role }: { title: string; facts: Fact[]; up: boolean; role: PlaystylePayload["role"] }) {
 	return (

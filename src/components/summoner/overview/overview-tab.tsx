@@ -90,7 +90,7 @@ export function OverviewTab() {
 					<RecentlyPlayedPanel puuid={puuid} basePath={basePath} version={version} />
 				</div>
 				<div className="min-w-0 space-y-4">
-					<RecentPerformancePanel puuid={puuid} version={version} newestMatchId={settled ? matches?.[0]?.metadata.matchId : undefined} />
+					<RecentPerformancePanel puuid={puuid} basePath={basePath} newestMatchId={settled ? matches?.[0]?.metadata.matchId : undefined} />
 					<MatchList
 						matches={listMatches}
 						puuid={puuid}
