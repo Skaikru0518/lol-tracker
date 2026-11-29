@@ -25,10 +25,11 @@ describe("teammates", () => {
 		expect(teammates(window, ME).tough.map((p) => p.puuid)).toEqual(["d", "c"]);
 	});
 
-	it("a partner is never in both lists", () => {
+	it("best never holds a partner below the player's own win rate", () => {
 		const result = teammates([...block("c", [true, false, false, false]), ...block("d", [false, false, false]), ...block("f", [true, false, false])], ME);
-		expect(result.best.map((p) => p.puuid).sort()).toEqual(["c", "d", "f"]);
-		expect(result.tough).toEqual([]);
+		expect(result.winRate).toBe(20);
+		expect(result.best.map((p) => p.puuid)).toEqual(["f", "c"]);
+		expect(result.tough.map((p) => p.puuid)).toEqual(["d"]);
 	});
 
 	it("difference matches duoPartners", () => {

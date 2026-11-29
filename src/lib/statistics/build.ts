@@ -13,10 +13,12 @@ import { loadStatsGames } from "./query";
 import { climbReadiness, rankCheck, type RankCheckInput } from "./rank-check";
 import { playerScores } from "./scores";
 import { teammates } from "./teammates";
+import { createStatsCache } from "./cache";
 import { applyRange, coverage, type StatsGame, type StatsQueue, type StatsRange } from "./window";
 
 const RANKED_QUEUE: Record<Exclude<StatsQueue, "all">, RankedQueueType> = { solo: "RANKED_SOLO_5x5", flex: "RANKED_FLEX_SR", premade: "RANKED_PREMADE_5x5" };
 const CACHE_MS = 5 * 60 * 1000;
+const CACHE_KEYS = 500;
 
 interface AssembleInput {
 	games: StatsGame[];
@@ -43,7 +45,7 @@ export function assembleStatistics({ games, scores, puuid, queue, range, entry, 
 }
 
 // shortcut: per-process cache, so each instance computes its own; move to a shared store if the app scales out
-const cache = new Map<string, { at: number; payload: StatisticsPayload }>();
+const cache = createStatsCache<StatisticsPayload>({ ttlMs: CACHE_MS, maxKeys: CACHE_KEYS });
 
 async function rankInput(puuid: string, queueType: RankedQueueType, current: RankCheckInput["current"], since: Date): Promise<AssembleInput["rank"]> {
 	const [history, cutoffs, mmr] = await Promise.all([
@@ -63,9 +65,10 @@ async function rankInput(puuid: string, queueType: RankedQueueType, current: Ran
 export async function buildStatistics(puuid: string, queue: StatsQueue, range: StatsRange): Promise<StatisticsPayload> {
 	const since = new Date(currentSeason().start);
 	const games = await loadStatsGames(puuid, queue, since);
-	const key = `${puuid}:${queue}:${range}:${games[0]?.matchId ?? ""}`;
-	const hit = cache.get(key);
-	if (hit && Date.now() - hit.at < CACHE_MS) return hit.payload;
+	const key = `${puuid}:${queue}:${range}`;
+	const newest = games[0]?.matchId ?? "";
+	const hit = cache.get(key, newest, Date.now());
+	if (hit) return hit;
 
 	const queueType = queue === "all" ? null : RANKED_QUEUE[queue];
 	const entry = queueType ? await prisma.rankedEntry.findFirst({ where: { puuid, queueType } }) : null;
@@ -77,6 +80,6 @@ export async function buildStatistics(puuid: string, queue: StatsQueue, range: S
 			: null;
 
 	const payload = assembleStatistics({ games, scores, puuid, queue, range, entry, rank, show });
-	cache.set(key, { at: Date.now(), payload });
+	cache.set(key, newest, payload, Date.now());
 	return payload;
 }

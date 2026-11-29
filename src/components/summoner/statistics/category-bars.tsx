@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { CATEGORY_LABELS, type CategoryId } from "@/lib/performance/weights";
 import { cn } from "@/lib/utils";
@@ -14,16 +15,19 @@ const INFO: Record<CategoryId, string> = {
 const tone = (score: number) => (score >= 75 ? "win" : score <= 55 ? "loss" : "primary");
 
 export function CategoryBars({ categories }: { categories: { id: CategoryId; score: number }[] }) {
+	// Controlled so a tap opens it on phones, where hover never fires
+	const [open, setOpen] = useState<CategoryId | null>(null);
 	return (
 		<ul className="grid gap-2.5">
 			{categories.map((c) => (
 				<li key={c.id} className="grid grid-cols-[6.75rem_1fr_2rem] items-center gap-2.5 text-sm">
 					<span className="flex items-center gap-1.5">
 						{CATEGORY_LABELS[c.id]}
-						<Tooltip>
+						<Tooltip open={open === c.id} onOpenChange={(next) => setOpen(next ? c.id : null)}>
 							<TooltipTrigger asChild>
 								<button
 									type="button"
+									onClick={() => setOpen((current) => (current === c.id ? null : c.id))}
 									aria-label={`What ${CATEGORY_LABELS[c.id]} measures`}
 									className="grid size-4 place-items-center rounded-full border font-serif text-3xs font-bold italic text-muted-foreground hover:border-primary hover:text-foreground"
 								>

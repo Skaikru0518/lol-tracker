@@ -77,6 +77,11 @@ describe("climbReadiness", () => {
 		expect(champions.at(-1)!.championName).toBe("C0");
 	});
 
+	it("compares MMR with the full current rank including LP", () => {
+		const mmr = { queueType: "RANKED_SOLO_5x5", tier: "PLATINUM", rank: "I", absolute: 1940, direction: "equal", confidence: "high", lpGames: 20, winGain: 20, lossLoss: 20, lobbyPlayers: 90 } as const;
+		expect(climbReadiness(input(setup(Array(20).fill(65)), { mmr })).score).toBe(63);
+	});
+
 	it("champion divisions are signed and rounded to one decimal", () => {
 		const { champions } = climbReadiness(input(setup([57, 57, 57, 57, 65], { champion: () => "Ezreal" })));
 		expect(champions[0].divisions).toBe(-0.8);

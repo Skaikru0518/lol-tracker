@@ -121,7 +121,8 @@ export function climbReadiness(input: RankCheckInput): ReadinessPayload {
 	const recent = levelled.slice(0, RECENT_GAMES);
 	const score = readinessScore({
 		divisions: (mean(levelled.map((g) => g.level.absolute)) - currentAbsolute) / DIVISION,
-		mmrDivisions: input.mmr ? (input.mmr.absolute - currentAbsolute) / DIVISION : null,
+		// The MMR estimate includes LP, so it is measured against the full current rank, not the division floor
+		mmrDivisions: input.mmr ? (input.mmr.absolute - toAbsoluteLp(input.current.tier, input.current.rank, input.current.leaguePoints)) / DIVISION : null,
 		recentWinRate: percent(recent.filter((g) => g.win).length, recent.length),
 		lpChange: lpChange14d(input.snapshots, input.now),
 	});

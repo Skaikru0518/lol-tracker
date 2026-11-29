@@ -1,3 +1,4 @@
+import { divergingLabel } from "@/lib/statistics/chart";
 import { type PatternsPayload } from "@/lib/validators/statistics";
 import { MIN_BAR_GAMES, PatternCard } from "./pattern-card";
 
@@ -27,6 +28,7 @@ export function TiltCard({ patterns }: { patterns: PatternsPayload }) {
 					const offset = (r.winRate - 50) * SCALE;
 					const up = r.winRate >= 50;
 					const yTop = i * ROW + 5;
+					const tag = divergingLabel(r.winRate, { center: CENTER, scale: SCALE, min: 70, max: 416 });
 					return (
 						<g key={r.id} opacity={r.games < MIN_BAR_GAMES ? 0.4 : 1}>
 							<text x="0" y={yTop + 11} fontSize="9" className="fill-muted-foreground">
@@ -35,7 +37,7 @@ export function TiltCard({ patterns }: { patterns: PatternsPayload }) {
 							{r.games > 0 && (
 								<>
 									<rect x={up ? CENTER : CENTER + offset} y={yTop} width={Math.max(Math.abs(offset), 2)} height="15" rx="3" className={up ? "fill-win" : "fill-loss"} />
-									<text x={up ? CENTER + offset + 6 : CENTER + offset - 6} y={yTop + 11} fontSize="9" fontWeight="600" textAnchor={up ? "start" : "end"} className={up ? "fill-win" : "fill-loss"}>
+									<text x={tag.x} y={yTop + 11} fontSize="9" fontWeight="600" textAnchor={tag.anchor} className={up ? "fill-win" : "fill-loss"}>
 										{r.winRate}% · {r.games}
 									</text>
 								</>
