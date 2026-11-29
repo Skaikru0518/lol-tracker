@@ -49,10 +49,17 @@ export const rankCheckSchema = z.object({
 	),
 	landing: z.object({ above: z.number(), at: z.number(), below: z.number() }),
 	winsVsLosses: z.object({ win: levelSchema.nullable(), loss: levelSchema.nullable(), gapDivisions: z.number().nullable() }),
-	readiness: z.object({ score: z.number().nullable(), label: z.enum(["falling", "holding", "climbing"]).nullable() }),
-	champions: z.array(z.object({ championName: z.string(), games: z.number(), level: levelSchema })),
 });
 export type RankCheckPayload = z.infer<typeof rankCheckSchema>;
+
+// Divisions relative to the player's own rank only, so nothing here names a tier
+export const readinessSchema = z.object({
+	score: z.number().nullable(),
+	label: z.enum(["falling", "holding", "climbing"]).nullable(),
+	games: z.number(),
+	champions: z.array(z.object({ championName: z.string(), games: z.number(), divisions: z.number() })),
+});
+export type ReadinessPayload = z.infer<typeof readinessSchema>;
 
 export const statisticsSchema = z.object({
 	coverage: z.object({ analysed: z.number(), total: z.number().nullable(), range: z.enum(STATS_RANGES) }),
@@ -60,5 +67,6 @@ export const statisticsSchema = z.object({
 	teammates: teammatesSchema,
 	patterns: patternsSchema.nullable(),
 	rank: rankCheckSchema.optional(),
+	readiness: readinessSchema.optional(),
 });
 export type StatisticsPayload = z.infer<typeof statisticsSchema>;

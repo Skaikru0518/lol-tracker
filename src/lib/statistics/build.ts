@@ -2,7 +2,7 @@ import { prisma } from "@/lib/server/db";
 import { currentSeason } from "@/lib/achievements/seasons";
 import { type RankedQueueType } from "@/lib/game/ranked-queues";
 import { type PerformanceScore } from "@/lib/performance/score";
-import { SHOW_SKILL_ESTIMATES } from "@/lib/shared/features";
+import { SHOW_CLIMB_READINESS, SHOW_SKILL_ESTIMATES } from "@/lib/shared/features";
 import { cachedApexCutoffs } from "@/lib/summoner/profile/apex-cutoffs-store";
 import { mmrEstimates } from "@/lib/summoner/profile/mmr";
 import { platformOf } from "@/lib/summoner/profile/platform";
@@ -10,7 +10,7 @@ import { type StatisticsPayload } from "@/lib/validators/statistics";
 import { patterns } from "./patterns";
 import { playstyle } from "./playstyle";
 import { loadStatsGames } from "./query";
-import { rankCheck, type RankCheckInput } from "./rank-check";
+import { climbReadiness, rankCheck, type RankCheckInput } from "./rank-check";
 import { playerScores } from "./scores";
 import { teammates } from "./teammates";
 import { applyRange, coverage, type StatsGame, type StatsQueue, type StatsRange } from "./window";
@@ -26,16 +26,19 @@ interface AssembleInput {
 	range: StatsRange;
 	entry: { wins: number; losses: number } | null;
 	rank: Omit<RankCheckInput, "games" | "scores" | "puuid"> | null;
+	show: { rank: boolean; readiness: boolean };
 }
 
-export function assembleStatistics({ games, scores, puuid, queue, range, entry, rank }: AssembleInput): StatisticsPayload {
+export function assembleStatistics({ games, scores, puuid, queue, range, entry, rank, show }: AssembleInput): StatisticsPayload {
 	const window = applyRange(games, range);
+	const input = rank && queue !== "all" ? { ...rank, games: window, scores, puuid } : null;
 	return {
 		coverage: coverage(window.length, entry, queue, range),
 		playstyle: playstyle(window, scores, puuid),
 		teammates: teammates(window, puuid),
 		patterns: patterns(window, scores, puuid),
-		...(rank && queue !== "all" ? { rank: rankCheck({ ...rank, games: window, scores, puuid }) } : {}),
+		...(input && show.rank ? { rank: rankCheck(input) } : {}),
+		...(input && show.readiness ? { readiness: climbReadiness(input) } : {}),
 	};
 }
 
@@ -67,12 +70,13 @@ export async function buildStatistics(puuid: string, queue: StatsQueue, range: S
 	const queueType = queue === "all" ? null : RANKED_QUEUE[queue];
 	const entry = queueType ? await prisma.rankedEntry.findFirst({ where: { puuid, queueType } }) : null;
 	const scores = await playerScores(applyRange(games, range).map((g) => g.matchId), puuid);
+	const show = { rank: SHOW_SKILL_ESTIMATES, readiness: SHOW_CLIMB_READINESS };
 	const rank =
-		SHOW_SKILL_ESTIMATES && queueType && entry
+		(show.rank || show.readiness) && queueType && entry
 			? await rankInput(puuid, queueType, { tier: entry.tier, rank: entry.rank, leaguePoints: entry.leaguePoints }, since)
 			: null;
 
-	const payload = assembleStatistics({ games, scores, puuid, queue, range, entry, rank });
+	const payload = assembleStatistics({ games, scores, puuid, queue, range, entry, rank, show });
 	cache.set(key, { at: Date.now(), payload });
 	return payload;
 }

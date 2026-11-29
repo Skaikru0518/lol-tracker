@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type PerformanceScore } from "@/lib/performance/score";
 import { type LPSnapshot } from "@/lib/validators/lp-history";
 import { ME, game, score } from "./fixtures.test-utils";
-import { lpChange14d, rankCheck, readinessScore, type RankCheckInput } from "./rank-check";
+import { climbReadiness, lpChange14d, rankCheck, readinessScore, type RankCheckInput } from "./rank-check";
 
 const NOW = Date.parse("2026-06-01T12:00:00Z");
 const DAY = 86_400_000;
@@ -50,14 +50,36 @@ describe("rankCheck", () => {
 		expect(winsVsLosses.gapDivisions).toBe(3);
 	});
 
-	it("readiness is null under 20 games", () => {
-		expect(rankCheck(input(setup(Array(19).fill(65)))).readiness).toEqual({ score: null, label: null });
-		expect(rankCheck(input(setup(Array(20).fill(65)))).readiness).toEqual({ score: 63, label: "climbing" });
+	it("carries no readiness or champion data", () => {
+		const result = rankCheck(input(setup(Array(20).fill(65))));
+		expect(result).not.toHaveProperty("readiness");
+		expect(result).not.toHaveProperty("champions");
+	});
+});
+
+describe("climbReadiness", () => {
+	it("is null under 20 games", () => {
+		expect(climbReadiness(input(setup(Array(19).fill(65))))).toMatchObject({ score: null, label: null });
+		expect(climbReadiness(input(setup(Array(20).fill(65))))).toMatchObject({ score: 63, label: "climbing" });
 	});
 
-	it("champions need 5 games", () => {
-		const { champions } = rankCheck(input(setup(Array(9).fill(73), { champion: (i) => (i < 5 ? "Jinx" : "Ezreal") })));
-		expect(champions).toEqual([{ championName: "Jinx", games: 5, level: { absolute: 2000, tier: "EMERALD", rank: "IV" } }]);
+	it("champions need 5 games and carry divisions, not tiers", () => {
+		const { champions } = climbReadiness(input(setup(Array(9).fill(73), { champion: (i) => (i < 5 ? "Jinx" : "Ezreal") })));
+		expect(champions).toEqual([{ championName: "Jinx", games: 5, divisions: 1 }]);
+	});
+
+	it("keeps the 10 most played champions, sorted by level", () => {
+		const champion = (i: number) => (i < 12 * 5 ? `C${Math.floor(i / 5)}` : "C0");
+		const totals = Array.from({ length: 65 }, (_, i) => (i < 5 ? 49 : 73));
+		const { champions } = climbReadiness(input(setup(totals, { champion })));
+		expect(champions).toHaveLength(10);
+		expect(champions.map((c) => c.championName)).toContain("C0");
+		expect(champions.at(-1)!.championName).toBe("C0");
+	});
+
+	it("champion divisions are signed and rounded to one decimal", () => {
+		const { champions } = climbReadiness(input(setup([57, 57, 57, 57, 65], { champion: () => "Ezreal" })));
+		expect(champions[0].divisions).toBe(-0.8);
 	});
 });
 
