@@ -36,6 +36,8 @@ export function TabsNav({
 				return (
 					<Link
 						key={tab.label}
+						// Each prefetched profile tab renders server-side and refreshes the player from Riot, draining the shared key
+						prefetch={false}
 						href={buildTabHref(basePath, tab.segment)}
 						aria-current={active ? "page" : undefined}
 						className={cn(
