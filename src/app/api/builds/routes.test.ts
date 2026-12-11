@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sources = vi.hoisted(() => ({ getTierList: vi.fn(), getGuide: vi.fn(), getAnalysis: vi.fn() }));
 vi.mock("@/lib/builds/sources", () => ({ sources }));
-vi.mock("@/lib/builds/cache", () => ({ opggCache: { peek: vi.fn(async () => null) } }));
+const peek = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/builds/cache", () => ({ opggCache: { peek } }));
 const features = vi.hoisted(() => ({ SHOW_BUILDS: true }));
 vi.mock("@/lib/shared/features", () => features);
 
@@ -27,6 +28,7 @@ describe("builds routes", () => {
 		features.SHOW_BUILDS = true;
 		vi.spyOn(console, "log").mockImplementation(() => undefined);
 		sources.getTierList.mockResolvedValue({ data: list, fetchedAt: 5 });
+		peek.mockResolvedValue(null);
 	});
 
 	it("answers a vs request only for opponents on the role's tier list", async () => {
@@ -53,6 +55,11 @@ describe("builds routes", () => {
 		expect(sources.getAnalysis).toHaveBeenCalledWith("Karma", "UTILITY", "emerald");
 		expect((await analysis(get("/api/builds/karma?role=support&rank=iron"), ctx("karma"))).status).toBe(404);
 		expect(await (await tiers(get("/api/builds?rank=master"), noParams)).json()).toEqual({ fetchedAt: null, roles: null });
+	});
+
+	it("leaves Master+ entries out when the champion page has no such role to open", async () => {
+		peek.mockResolvedValue({ data: { ...list, MIDDLE: [entry("Karma")], UTILITY: [entry("Karma")] }, fetchedAt: 9 });
+		expect(await (await tiers(get("/api/builds?rank=master"), noParams)).json()).toEqual({ fetchedAt: 9, roles: { ...list, UTILITY: [entry("Karma")] } });
 	});
 
 	it("is not there while the feature is off", async () => {

@@ -12,7 +12,7 @@ const FRESH = "border-gold ring-1 ring-gold/50";
 /** Icon with its name on hover; a muted block while the address is unknown. */
 export function GameIcon({ src, name, className }: { src: string | null | undefined; name: string | null | undefined; className?: string }) {
 	if (!src) return <span className={cn("inline-block shrink-0 rounded-md bg-muted", className)} />;
-	const image = <img src={src} alt={name ?? ""} className={cn("shrink-0 rounded-md transition-transform duration-150 hover:scale-110 motion-reduce:transition-none", className)} />;
+	const image = <img src={src} alt={name ?? ""} className={cn("shrink-0 rounded-md transition-transform duration-150 hover:scale-110 motion-reduce:transition-none", name && "cursor-pointer", className)} />;
 	return name ? <IconTooltip label={name}>{image}</IconTooltip> : image;
 }
 

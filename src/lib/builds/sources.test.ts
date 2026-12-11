@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type CacheRow, createCache } from "./cache";
+import { OpggError } from "./opgg-client";
 import { parseOpggText } from "./opgg-text";
 import { createSources, toAnalysis, toGuide, toPartners, toPlayers, toTierList } from "./sources";
 
@@ -43,6 +44,32 @@ describe("toGuide", () => {
 		const raw = fixture("guide.json") as { data: object };
 		const guide = toGuide({ data: { ...raw.data, opponent_champion_tip: "", lane_advantage_champion: "EVEN", lane_solo_kill_advantage_champion: null } });
 		expect([guide.tip, guide.laneEdge, guide.soloKills]).toEqual([null, null, null]);
+	});
+});
+
+describe("an answer whose field names changed", () => {
+	const store = () => createSources(vi.fn(async () => fixture("analysis-empty.txt")), createCache({ get: async () => null, set: async () => undefined, deleteBefore: async () => 0 }));
+
+	beforeEach(() => {
+		vi.spyOn(console, "error").mockImplementation(() => undefined);
+	});
+
+	it("is refused for Emerald+, where every listed champion has a build, and kept for Master+", async () => {
+		await expect(store().getAnalysis("Karma", "UTILITY", "emerald")).rejects.toThrow(OpggError);
+		expect((await store().getAnalysis("Karma", "UTILITY", "master")).data.build.runes).toBeNull();
+	});
+
+	it("is refused when a guide has builds but no spell pairs to count the games from", () => {
+		const raw = fixture("guide.json") as { data: object };
+		expect(() => toGuide({ data: { ...raw.data, summoner_spells: undefined } })).toThrow(OpggError);
+		expect(toGuide({ data: {} }).play).toBe(0);
+	});
+
+	it("is refused without its list of partners or players, while an empty list is an answer", () => {
+		expect(() => toPartners({ data: {} })).toThrow();
+		expect(() => toPlayers({})).toThrow();
+		expect(toPartners({ data: { synergies: [] } })).toEqual([]);
+		expect(toPlayers({ leaderboard: [] })).toEqual([]);
 	});
 });
 

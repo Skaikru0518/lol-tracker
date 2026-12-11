@@ -9,7 +9,7 @@ const MIN_GAMES = 50;
 const WORKERS = 2;
 const MAX_FAILED_SHARE = 0.2;
 
-/** Master+ tier list from one call per champion, two at a time so visitors keep half the slots; null once more than a fifth have failed. */
+/** Master+ tier list from one call per champion, two at a time so visitors keep half the slots; null once more than a fifth have failed or when a role came out empty. */
 export async function collectMasterTiers(names: string[], load: (name: string) => Promise<RoleStats[]>): Promise<TierList | null> {
 	const list = Object.fromEntries(ROLES.map((role) => [role, []])) as unknown as TierList;
 	const queue = [...names];
@@ -27,7 +27,7 @@ export async function collectMasterTiers(names: string[], load: (name: string) =
 		}
 	};
 	await Promise.all(Array.from({ length: WORKERS }, work));
-	if (failed > maxFailed) return null;
+	if (failed > maxFailed || ROLES.some((role) => list[role].length === 0)) return null;
 	for (const role of ROLES) list[role].sort((a, b) => a.rank - b.rank);
 	return list;
 }
@@ -36,7 +36,7 @@ async function refreshMasterTiers(): Promise<string> {
 	const { data } = await sources.getTierList();
 	const names = [...new Set(ROLES.flatMap((role) => data[role].map((c) => c.name)))];
 	const list = await collectMasterTiers(names, (name) => sources.getRoleStats(name, "master"));
-	if (!list) return "too many failed calls, the previous list stays";
+	if (!list) return "incomplete answers, the previous list stays";
 	await opggCache.write(MASTER_TIERS_KEY, list);
 	// Only after a good run, so nothing is deleted while OP.GG is down
 	return `${names.length} champions, ${await opggCache.prune()} old rows deleted`;

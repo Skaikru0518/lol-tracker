@@ -171,7 +171,7 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 				}
 				stats={heroStats()}
 			/>
-			<div className="border-b bg-background/90 backdrop-blur-sm sm:sticky sm:top-14 sm:z-20">
+			<div className="relative z-20 border-b bg-background/90 backdrop-blur-sm sm:sticky sm:top-14">
 				<div className="mx-auto flex min-h-15 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
 					<RoleSwitch value={role} onChange={(next) => go({ role: next, vs: null })} shares={Object.fromEntries(lanes.map((l) => [l.role, l.roleShare]))} className={BARE} />
 					{!vs && <RankSwitch value={rank} onChange={(next) => go({ rank: next })} className={BARE} />}

@@ -32,6 +32,8 @@ const percent = (share: number) => Math.round(share * 1000) / 10;
 
 // The analysis answers with one entry per group, the guide with a list, most played first; a group without games is missing
 const list = <T extends z.ZodType>(item: T) => z.preprocess((v) => (v == null ? [] : Array.isArray(v) ? v : [v]), z.array(item));
+/** True when neither runes nor core builds came back. OP.GG skips field names it does not know, so a rename there looks the same as no games. */
+const isEmpty = (build: Build) => !build.runes && build.cores.length === 0;
 const rawOption = z.object({ ids: z.array(z.number()), play: z.number(), win: z.number(), pick_rate: z.number() });
 const rawBuild = z.object({
 	runes: list(
@@ -140,8 +142,10 @@ const rawGuide = z.object({
 export function toGuide(raw: unknown): Guide {
 	const { data } = rawGuide.parse(raw);
 	const edge = (name: string | null | undefined) => (name && name !== "EVEN" ? name : null);
+	const build = toBuild(data);
+	if (!build.spells && !isEmpty(build)) throw new OpggError("The guide has builds but no spell pairs");
 	return {
-		build: toBuild(data),
+		build,
 		// Every game has a spell pair, so these add up to the whole matchup
 		play: data.summoner_spells.reduce((sum, s) => sum + s.play, 0),
 		win: data.summoner_spells.reduce((sum, s) => sum + s.win, 0),
@@ -181,14 +185,14 @@ export function toTierList(raw: unknown): TierList {
 	) as TierList;
 }
 
-const rawPartners = z.object({ data: z.object({ synergies: list(z.object({ synergy_champion_name: z.string(), play: z.number(), win: z.number() })) }) });
+const rawPartners = z.object({ data: z.object({ synergies: z.array(z.object({ synergy_champion_name: z.string(), play: z.number(), win: z.number() })) }) });
 
 export function toPartners(raw: unknown): NamedTally[] {
 	return rawPartners.parse(raw).data.synergies.map((s) => ({ name: s.synergy_champion_name, play: s.play, win: s.win }));
 }
 
 const rawPlayers = z.object({
-	leaderboard: list(
+	leaderboard: z.array(
 		z.object({
 			rank: z.number(),
 			summoner: z.object({
@@ -251,7 +255,12 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 		);
 
 	const getAnalysis = (name: string, role: Role, rank: BuildRank) =>
-		cache.read(`analysis:${opggKey(name)}:${role}:${rank}`, analysisSchema, () => fetchAnalysis(name, role, rank, [...STATS_FIELDS, ...BUILD_FIELDS]));
+		cache.read(`analysis:${opggKey(name)}:${role}:${rank}`, analysisSchema, async () => {
+			const analysis = await fetchAnalysis(name, role, rank, [...STATS_FIELDS, ...BUILD_FIELDS]);
+			// The Emerald+ list only holds champions with enough games for a build; Master+ can really be empty
+			if (rank === "emerald" && isEmpty(analysis.build)) throw new OpggError(`No build for ${name} ${role}`);
+			return analysis;
+		});
 
 	const getGuide = (name: string, role: Role, opponent: string) =>
 		cache.read(`guide:${opggKey(name)}:${role}:${opggKey(opponent)}`, guideSchema, async () =>
