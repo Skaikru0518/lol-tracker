@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HeroBanner } from "@/components/ui/hero-banner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBuildTiers } from "@/hooks/useBuilds";
-import { useChampions } from "@/hooks/useChampions";
+import { useChampionIds } from "@/hooks/useChampions";
 import { useDDragonVersion } from "@/hooks/useDDragonVersion";
 import { roleFromSlug } from "@/lib/builds/roles";
 import { matchesName, rolesMatching } from "@/lib/builds/search";
@@ -31,9 +31,8 @@ export function BuildsPage() {
 	const rank = readBuildRank(params);
 	const [query, setQuery] = useState("");
 	const { data: version } = useDDragonVersion();
-	const { data: champions } = useChampions();
 	const { data, isError } = useBuildTiers(rank);
-	const championIds = useMemo(() => new Map(Object.values(champions ?? {}).map((c) => [c.name, c.id])), [champions]);
+	const championIds = useChampionIds();
 	const go = (next: { role?: Role; rank?: BuildRank }) => window.history.replaceState(null, "", buildHref(null, { role, rank, ...next }));
 
 	const list = data?.roles;
