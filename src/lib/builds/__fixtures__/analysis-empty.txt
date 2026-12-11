@@ -1,0 +1,10 @@
+class LolGetChampionAnalysis: data,_field_diagnostics
+class Data: summary,counters_meta
+class Summary: positions
+class Position: name,stats
+class Stats: play,win_rate,pick_rate,role_rate,ban_rate,kda,tier_data
+class TierData: tier,rank
+class CountersMeta: message
+class FieldDiagnostics: unmatched_fields,hint
+
+LolGetChampionAnalysis(Data(Summary([Position("SUPPORT",Stats(2481,0.5,0.08,0.97,0.04,2.76,TierData(2,14)))]),CountersMeta("Insufficient matchup sample. See data.summary.positions[].counters[] for raw matchup data (smaller sample).")),FieldDiagnostics(["data.trends.win.version","data.starter_items.ids[]","data.starter_items.play","data.starter_items.win","data.starter_items.pick_rate","data.boots.ids[]","data.boots.play","data.boots.win","data.boots.pick_rate","data.core_items.ids[]","data.core_items.play","data.core_items.win","data.core_items.pick_rate","data.summoner_spells.ids[]","data.summoner_spells.play","data.summoner_spells.win","data.summoner_spells.pick_rate","data.skill_masteries.ids[]","data.skill_masteries.play","data.skill_masteries.win","data.skill_masteries.pick_rate","data.skills.order[]","data.skills.play","data.skills.win","data.skills.pick_rate","data.runes.primary_page_id","data.runes.primary_rune_ids[]","data.runes.secondary_page_id","data.runes.secondary_rune_ids[]","data.runes.stat_mod_ids[]","data.runes.play","data.runes.win","data.runes.pick_rate"],"These field names did not match the response and were skipped. Check the names against this tool's field list. Array fields need \"[]\" before the dot (e.g. \"strong_counters[].win\", not \"strong_counters.win\"); nesting uses \".\", and names are case-sensitive. To get the full response instead, send an empty array."))

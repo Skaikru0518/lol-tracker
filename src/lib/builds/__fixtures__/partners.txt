@@ -1,0 +1,5 @@
+class LolGetChampionSynergies: data
+class Data: synergies
+class Synergie: synergy_champion_name,play,win
+
+LolGetChampionSynergies(Data([Synergie("Ezreal",2876,1362),Synergie("Jhin",1326,683),Synergie("Caitlyn",421,184),Synergie("Kai'Sa",248,117),Synergie("Corki",177,87),Synergie("Xayah",177,92),Synergie("Yunara",173,68),Synergie("Aphelios",156,87),Synergie("Sivir",135,70),Synergie("Lucian",122,52)]))

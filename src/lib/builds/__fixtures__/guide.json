@@ -1,0 +1,570 @@
+{
+	"data": {
+		"summoner_spells": [
+			{
+				"ids": [
+					4,
+					7
+				],
+				"play": 492,
+				"win": 243,
+				"pick_rate": 0.8367
+			},
+			{
+				"ids": [
+					3,
+					4
+				],
+				"play": 78,
+				"win": 45,
+				"pick_rate": 0.1327
+			},
+			{
+				"ids": [
+					4,
+					14
+				],
+				"play": 17,
+				"win": 8,
+				"pick_rate": 0.0289
+			},
+			{
+				"ids": [
+					3,
+					7
+				],
+				"play": 1,
+				"win": 0,
+				"pick_rate": 0.0017
+			}
+		],
+		"core_items": [
+			{
+				"ids": [
+					6620,
+					6617,
+					3222
+				],
+				"play": 27,
+				"win": 16,
+				"pick_rate": 0.1063
+			},
+			{
+				"ids": [
+					6620,
+					6617,
+					3107
+				],
+				"play": 23,
+				"win": 19,
+				"pick_rate": 0.0906
+			},
+			{
+				"ids": [
+					6620,
+					3222,
+					6617
+				],
+				"play": 14,
+				"win": 10,
+				"pick_rate": 0.0551
+			},
+			{
+				"ids": [
+					6617,
+					3222,
+					3107
+				],
+				"play": 8,
+				"win": 4,
+				"pick_rate": 0.0315
+			},
+			{
+				"ids": [
+					3222,
+					6617,
+					6621
+				],
+				"play": 6,
+				"win": 5,
+				"pick_rate": 0.0236
+			},
+			{
+				"ids": [
+					6617,
+					6620,
+					3107
+				],
+				"play": 6,
+				"win": 3,
+				"pick_rate": 0.0236
+			},
+			{
+				"ids": [
+					3222,
+					6620,
+					6617
+				],
+				"play": 6,
+				"win": 2,
+				"pick_rate": 0.0236
+			},
+			{
+				"ids": [
+					6620,
+					6617,
+					2065
+				],
+				"play": 5,
+				"win": 3,
+				"pick_rate": 0.0197
+			}
+		],
+		"boots": [
+			{
+				"ids": [
+					3158
+				],
+				"play": 540,
+				"win": 271,
+				"pick_rate": 0.9247
+			},
+			{
+				"ids": [
+					3009
+				],
+				"play": 16,
+				"win": 10,
+				"pick_rate": 0.0274
+			},
+			{
+				"ids": [
+					3111
+				],
+				"play": 11,
+				"win": 4,
+				"pick_rate": 0.0188
+			},
+			{
+				"ids": [
+					3047
+				],
+				"play": 9,
+				"win": 6,
+				"pick_rate": 0.0154
+			},
+			{
+				"ids": [
+					3020
+				],
+				"play": 8,
+				"win": 7,
+				"pick_rate": 0.0137
+			}
+		],
+		"starter_items": [
+			{
+				"ids": [
+					2003,
+					2003
+				],
+				"play": 576,
+				"win": 290,
+				"pick_rate": 0.9584
+			},
+			{
+				"ids": [
+					2003
+				],
+				"play": 14,
+				"win": 6,
+				"pick_rate": 0.0233
+			},
+			{
+				"ids": [
+					1004,
+					2003,
+					2003
+				],
+				"play": 5,
+				"win": 4,
+				"pick_rate": 0.0083
+			},
+			{
+				"ids": [
+					1001,
+					2003,
+					2003
+				],
+				"play": 1,
+				"win": 1,
+				"pick_rate": 0.0017
+			},
+			{
+				"ids": [
+					1028,
+					2003,
+					2003
+				],
+				"play": 1,
+				"win": 0,
+				"pick_rate": 0.0017
+			},
+			{
+				"ids": [
+					1052,
+					2003,
+					2003
+				],
+				"play": 1,
+				"win": 1,
+				"pick_rate": 0.0017
+			},
+			{
+				"ids": [
+					2003,
+					2003,
+					2003
+				],
+				"play": 1,
+				"win": 0,
+				"pick_rate": 0.0017
+			},
+			{
+				"ids": [
+					2003,
+					2003,
+					2022
+				],
+				"play": 1,
+				"win": 1,
+				"pick_rate": 0.0017
+			}
+		],
+		"last_items": [
+			{
+				"ids": [
+					3870
+				],
+				"play": 394,
+				"win": 195,
+				"pick_rate": 0.6589
+			},
+			{
+				"ids": [
+					6617
+				],
+				"play": 366,
+				"win": 187,
+				"pick_rate": 0.612
+			},
+			{
+				"ids": [
+					6620
+				],
+				"play": 357,
+				"win": 188,
+				"pick_rate": 0.597
+			},
+			{
+				"ids": [
+					3222
+				],
+				"play": 255,
+				"win": 130,
+				"pick_rate": 0.4264
+			},
+			{
+				"ids": [
+					3871
+				],
+				"play": 103,
+				"win": 47,
+				"pick_rate": 0.1722
+			},
+			{
+				"ids": [
+					3107
+				],
+				"play": 88,
+				"win": 52,
+				"pick_rate": 0.1472
+			},
+			{
+				"ids": [
+					3118
+				],
+				"play": 66,
+				"win": 31,
+				"pick_rate": 0.1104
+			},
+			{
+				"ids": [
+					3916
+				],
+				"play": 63,
+				"win": 31,
+				"pick_rate": 0.1054
+			}
+		],
+		"runes": [
+			{
+				"primary_page_id": 8200,
+				"primary_rune_ids": [
+					8214,
+					8226,
+					8210,
+					8236
+				],
+				"secondary_page_id": 8400,
+				"secondary_rune_ids": [
+					8453,
+					8463
+				],
+				"stat_mod_ids": [
+					5007,
+					5008,
+					5011
+				],
+				"play": 26,
+				"win": 12,
+				"pick_rate": 0.3611
+			},
+			{
+				"primary_page_id": 8200,
+				"primary_rune_ids": [
+					8229,
+					8226,
+					8210,
+					8237
+				],
+				"secondary_page_id": 8300,
+				"secondary_rune_ids": [
+					8345,
+					8347
+				],
+				"stat_mod_ids": [
+					5008,
+					5008,
+					5001
+				],
+				"play": 7,
+				"win": 4,
+				"pick_rate": 0.0972
+			}
+		],
+		"skills": [
+			{
+				"order": [
+					"Q",
+					"E",
+					"W",
+					"Q",
+					"Q",
+					"R",
+					"Q",
+					"E",
+					"Q",
+					"E",
+					"R",
+					"E",
+					"E",
+					"W",
+					"W"
+				],
+				"play": 54,
+				"win": 26,
+				"pick_rate": 0.3649
+			},
+			{
+				"order": [
+					"Q",
+					"E",
+					"W",
+					"Q",
+					"Q",
+					"R",
+					"E",
+					"E",
+					"E",
+					"E",
+					"R",
+					"Q",
+					"Q",
+					"W",
+					"W"
+				],
+				"play": 13,
+				"win": 9,
+				"pick_rate": 0.0878
+			}
+		],
+		"skill_masteries": [
+			{
+				"ids": [
+					"Q",
+					"E",
+					"W"
+				],
+				"play": 96,
+				"win": 54,
+				"pick_rate": 0.6486
+			},
+			{
+				"ids": [
+					"E",
+					"Q",
+					"W"
+				],
+				"play": 42,
+				"win": 25,
+				"pick_rate": 0.2838
+			}
+		],
+		"counters": [
+			{
+				"champion_name": "Lulu",
+				"play": 192,
+				"win": 98
+			},
+			{
+				"champion_name": "Thresh",
+				"play": 161,
+				"win": 83
+			},
+			{
+				"champion_name": "Nautilus",
+				"play": 146,
+				"win": 65
+			},
+			{
+				"champion_name": "Seraphine",
+				"play": 92,
+				"win": 37
+			},
+			{
+				"champion_name": "Alistar",
+				"play": 88,
+				"win": 43
+			},
+			{
+				"champion_name": "Blitzcrank",
+				"play": 83,
+				"win": 30
+			},
+			{
+				"champion_name": "Nami",
+				"play": 82,
+				"win": 45
+			},
+			{
+				"champion_name": "Pyke",
+				"play": 80,
+				"win": 46
+			},
+			{
+				"champion_name": "Bard",
+				"play": 79,
+				"win": 41
+			},
+			{
+				"champion_name": "Lux",
+				"play": 72,
+				"win": 40
+			},
+			{
+				"champion_name": "Senna",
+				"play": 65,
+				"win": 38
+			},
+			{
+				"champion_name": "Yuumi",
+				"play": 64,
+				"win": 28
+			},
+			{
+				"champion_name": "Rakan",
+				"play": 62,
+				"win": 32
+			},
+			{
+				"champion_name": "Xerath",
+				"play": 60,
+				"win": 31
+			},
+			{
+				"champion_name": "Leona",
+				"play": 54,
+				"win": 25
+			},
+			{
+				"champion_name": "Rell",
+				"play": 49,
+				"win": 24
+			},
+			{
+				"champion_name": "Zilean",
+				"play": 46,
+				"win": 24
+			},
+			{
+				"champion_name": "Soraka",
+				"play": 43,
+				"win": 12
+			},
+			{
+				"champion_name": "Milio",
+				"play": 42,
+				"win": 20
+			},
+			{
+				"champion_name": "Braum",
+				"play": 40,
+				"win": 19
+			},
+			{
+				"champion_name": "Vel'Koz",
+				"play": 37,
+				"win": 13
+			},
+			{
+				"champion_name": "Pantheon",
+				"play": 36,
+				"win": 16
+			},
+			{
+				"champion_name": "Camille",
+				"play": 36,
+				"win": 21
+			},
+			{
+				"champion_name": "Neeko",
+				"play": 36,
+				"win": 15
+			},
+			{
+				"champion_name": "Morgana",
+				"play": 35,
+				"win": 22
+			},
+			{
+				"champion_name": "Sylas",
+				"play": 35,
+				"win": 18
+			},
+			{
+				"champion_name": "Sona",
+				"play": 31,
+				"win": 17
+			},
+			{
+				"champion_name": "Swain",
+				"play": 31,
+				"win": 15
+			}
+		],
+		"opponent_champion_tip": "Use [W] when Leona closes in to root her, while shielding your allies with [R]-[E]. If you are going for a kill, use only [E] on your allies while dealing damage with [R]-[Q].",
+		"lane_advantage_champion": "Karma",
+		"lane_solo_kill_advantage_champion": "Karma"
+	}
+}

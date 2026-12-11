@@ -1,0 +1,13 @@
+class LolGetChampionAnalysis: data
+class Data: summary,core_items,boots,starter_items,last_items,summoner_spells,runes,skills,skill_masteries,trends
+class Summary: positions
+class Position: name,stats
+class Stats: play,win_rate,pick_rate,role_rate,ban_rate,kda,tier_data
+class TierData: tier,rank
+class CoreItems: ids,play,win,pick_rate
+class Runes: primary_page_id,primary_rune_ids,secondary_page_id,secondary_rune_ids,stat_mod_ids,play,win,pick_rate
+class Skills: order,play,win,pick_rate
+class Trends: win
+class Win: version
+
+LolGetChampionAnalysis(Data(Summary([Position("SUPPORT",Stats(2481,0.5,0.08,0.97,0.04,2.76,TierData(2,14)))]),CoreItems([6620,6617,3107],106,63,0.13),CoreItems([3158],2194,1098,0.95),CoreItems([2003,2003],2315,1140,0.96),[CoreItems([3870],1554,772,0.67),CoreItems([6620],1478,753,0.64),CoreItems([6617],1346,686,0.58)],CoreItems([4,7],2044,1021,0.87),Runes(8200,[8214,8226,8210,8236],8400,[8453,8463],[5007,5008,5011],794,372,0.34),Skills(["Q","E","W","Q","Q","R","Q","E","Q","E","R","E","E","W","W"],170,109,0.42),CoreItems(["Q","E","W"],262,162,0.64),Trends(Win("16.24"))))
