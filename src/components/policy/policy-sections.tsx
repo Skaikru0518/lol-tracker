@@ -42,7 +42,7 @@ export const POLICY_SECTIONS: { id: string; title: string; body: React.ReactNode
 				</ul>
 				{SHOW_BUILDS && (
 					<p className="mt-3">
-						The Builds pages and the skin sale on the home page are the exception: their data comes from{" "}
+						The Builds pages are the exception: they show champion statistics from{" "}
 						<span className="font-semibold">OP.GG</span>. Nothing about you is sent to OP.GG.
 					</p>
 				)}

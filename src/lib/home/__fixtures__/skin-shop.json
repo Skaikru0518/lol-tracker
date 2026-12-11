@@ -1,0 +1,373 @@
+{
+	"data": {
+		"game": "league-of-legends",
+		"stale": false,
+		"sections": [
+			{
+				"title": "Skin sale this week",
+				"upcoming": false,
+				"endsAt": null,
+				"items": [
+					{
+						"id": "item:skin:83003",
+						"name": "Arclight Yorick",
+						"type": "Yorick",
+						"price": {
+							"amount": 607,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "55% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:78016",
+						"name": "Astronaut Poppy",
+						"type": "Poppy",
+						"price": {
+							"amount": 540,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "60% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:161020",
+						"name": "Bee'Koz",
+						"type": "Vel'Koz",
+						"price": {
+							"amount": 607,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "55% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:39063",
+						"name": "Breadsticks Irelia",
+						"type": "Irelia",
+						"price": {
+							"amount": 975,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "28% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:887011",
+						"name": "Cafe Cuties Gwen",
+						"type": "Gwen",
+						"price": {
+							"amount": 810,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "40% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:122033",
+						"name": "Crime City Nightmare Darius",
+						"type": "Darius",
+						"price": {
+							"amount": 540,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "60% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:22023",
+						"name": "Fae Dragon Ashe",
+						"type": "Ashe",
+						"price": {
+							"amount": 607,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "55% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:517008",
+						"name": "Freljord Sylas",
+						"type": "Sylas",
+						"price": {
+							"amount": 742,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "45% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:113016",
+						"name": "PROJECT: Sejuani",
+						"type": "Sejuani",
+						"price": {
+							"amount": 1012,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "25% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:233010",
+						"name": "Primordian Briar",
+						"type": "Briar",
+						"price": {
+							"amount": 742,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "45% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:21021",
+						"name": "Ruined Miss Fortune",
+						"type": "Miss Fortune",
+						"price": {
+							"amount": 810,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "40% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:235046",
+						"name": "Star Guardian Senna",
+						"type": "Senna",
+						"price": {
+							"amount": 1012,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 1350
+						},
+						"badge": "25% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:106003",
+						"name": "Runeguard Volibear",
+						"type": "Volibear",
+						"price": {
+							"amount": 390,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 975
+						},
+						"badge": "60% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:30004",
+						"name": "Pentakill Karthus",
+						"type": "Karthus",
+						"price": {
+							"amount": 300,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 750
+						},
+						"badge": "60% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:skin:67002",
+						"name": "Aristocrat Vayne",
+						"type": "Vayne",
+						"price": {
+							"amount": 208,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 520
+						},
+						"badge": "60% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "item:chroma:103057",
+						"name": "Academy Ahri (Ahri-versary)",
+						"type": "Ahri",
+						"price": {
+							"amount": 290,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": null
+						},
+						"badge": "New",
+						"availability": {
+							"from": "2026-12-09T17:00:00Z",
+							"until": "2027-01-27T17:00:00Z",
+							"untilLabel": null
+						}
+					},
+					{
+						"id": "item:champion:233",
+						"name": "Briar",
+						"type": "Champion",
+						"price": {
+							"amount": 395,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 880
+						},
+						"badge": "55% off",
+						"availability": {
+							"from": "2026-12-07T18:00:00Z",
+							"until": "2026-12-14T18:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					},
+					{
+						"id": "sale:85157",
+						"name": "30 Days XP Boost",
+						"type": "Other",
+						"price": {
+							"amount": 1745,
+							"label": null,
+							"currency": "RP",
+							"currencyIcon": "https://itemshop.gg/currency/rp.webp",
+							"regular": 3490
+						},
+						"badge": "50% off",
+						"availability": {
+							"from": "2026-12-09T17:00:00Z",
+							"until": "2027-01-27T17:00:00Z",
+							"untilLabel": "Sale ends"
+						}
+					}
+				]
+			},
+			{
+				"title": "Mythic Shop: featured",
+				"upcoming": false,
+				"endsAt": null,
+				"items": [
+					{
+						"id": "item:skin:96065",
+						"name": "Prestige Classic Baron Kog'Maw",
+						"type": "Kog'Maw",
+						"price": {
+							"amount": 150,
+							"label": null,
+							"currency": "Mythic Essence",
+							"currencyIcon": "https://itemshop.gg/currency/mythic-essence.webp",
+							"regular": null
+						},
+						"badge": null,
+						"availability": {
+							"from": "2026-11-04T19:00:00Z",
+							"until": "2027-01-07T19:00:00Z",
+							"untilLabel": null
+						}
+					}
+				]
+			}
+		]
+	},
+	"meta": {
+		"generatedAt": "2026-12-11T02:37:40.208Z",
+		"attribution": {
+			"text": "Data from itemshop.gg",
+			"url": "https://itemshop.gg/league-of-legends"
+		},
+		"docs": "https://itemshop.gg/developers",
+		"terms": "https://itemshop.gg/terms#api"
+	}
+}

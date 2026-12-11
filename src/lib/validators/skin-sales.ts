@@ -7,8 +7,7 @@ export const skinSaleSchema = z.object({
 	skin: z.number(),
 	name: z.string(),
 	price: z.number(),
-	/** null when it cannot be told from the discounted price. */
-	original: z.number().nullable(),
+	original: z.number(),
 	percentOff: z.number(),
 	startsAt: z.number(),
 	endsAt: z.number(),

@@ -9,8 +9,7 @@ import { SkinCard } from "./skin-card";
 
 const GRID = "grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5";
 
-// In UTC: OP.GG dates the end to midnight UTC, which is still the day before in America
-const endDate = (time: number) => new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const endDate = (time: number) => new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** This week's discounted skins; not shown at all while no sale is known. */
 export function SkinSales() {
@@ -28,8 +27,8 @@ export function SkinSales() {
 					skins.length > 0 && (
 						<span className="text-right text-xs text-muted-foreground">
 							Ends {endDate(Math.min(...skins.map((s) => s.endsAt)))} ·{" "}
-							<a href="https://op.gg" target="_blank" rel="noreferrer" className="text-foreground transition-colors hover:text-primary">
-								Data from <span className="font-semibold">OP.GG</span> ↗
+							<a href="https://itemshop.gg/league-of-legends" target="_blank" rel="noreferrer" className="text-foreground transition-colors hover:text-primary">
+								Data from <span className="font-semibold">itemshop.gg</span> ↗
 							</a>
 						</span>
 					)
@@ -42,7 +41,7 @@ export function SkinSales() {
 							<SkinCard key={`${s.championId}-${s.skin}`} splash={getChampionSplash(champions[s.championId].id, s.skin)} name={s.name}>
 								<p className="flex items-baseline gap-1.5 text-xs tabular-nums">
 									<span className="font-semibold text-gold">{s.price} RP</span>
-									{s.original && <s className="text-2xs text-foreground/70">{s.original}</s>}
+									<s className="text-2xs text-foreground/70">{s.original}</s>
 									<span className="ml-auto text-2xs font-semibold text-win">-{s.percentOff}%</span>
 								</p>
 							</SkinCard>

@@ -6,7 +6,6 @@ import { RecentlySearched } from "@/components/home/recently-searched";
 import { SkinSales } from "@/components/home/skin-sales";
 import { StreamWidgetPromo } from "@/components/home/stream-widget-promo";
 import { WhatsNew } from "@/components/home/whats-new";
-import { SHOW_BUILDS } from "@/lib/shared/features";
 
 /** Home (design B): hero search, the stream widget, then recently searched, the SoloQ leaderboard and what's new, this week's skin sale and this patch's new skins. */
 export default function Home() {
@@ -22,7 +21,7 @@ export default function Home() {
 				<WhatsNew entries={changelogs.slice(0, 2)} />
 			</div>
 			<div className="mx-auto max-w-6xl space-y-4 px-4 pb-10">
-				{SHOW_BUILDS && <SkinSales />}
+				<SkinSales />
 				<NewSkins />
 			</div>
 		</>
