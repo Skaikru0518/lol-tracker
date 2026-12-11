@@ -44,7 +44,7 @@ describe("killParticipation", () => {
 describe("runeIcons", () => {
 	const runeData = {
 		runes: new Map([[8214, { id: 8214, key: "SummonAery", name: "Aery", icon: "perk-images/aery.png" }]]),
-		styles: new Map([[8400, { id: 8400, key: "Resolve", name: "Resolve", icon: "perk-images/resolve.png", runes: [] }]]),
+		styles: new Map([[8400, { id: 8400, key: "Resolve", name: "Resolve", icon: "perk-images/resolve.png", slots: [] }]]),
 	};
 	const withRunes = makeParticipant({
 		perks: {

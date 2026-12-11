@@ -160,6 +160,7 @@ export interface Champion {
 	id: string;
 	key: string;
 	name: string;
+	title?: string;
 }
 
 let championCache: { version: string; champions: Record<number, Champion> } | null = null;
@@ -176,7 +177,8 @@ export interface RuneStyle {
 	key: string;
 	name: string;
 	icon: string;
-	runes: RuneData[];
+	/** Rows of the tree, keystones first. */
+	slots: RuneData[][];
 }
 
 let runeCache: {
@@ -197,15 +199,11 @@ export async function getRuneMap(version: string): Promise<{ runes: Map<number, 
 	const styleMap = new Map<number, RuneStyle>();
 
 	for (const style of data) {
-		const allRunes: RuneData[] = [];
-		for (const slot of style.slots) {
-			for (const rune of slot.runes) {
-				const runeData = { id: rune.id, key: rune.key, name: rune.name, icon: rune.icon };
-				runeMap.set(rune.id, runeData);
-				allRunes.push(runeData);
-			}
-		}
-		styleMap.set(style.id, { id: style.id, key: style.key, name: style.name, icon: style.icon, runes: allRunes });
+		const slots: RuneData[][] = style.slots.map((slot: { runes: RuneData[] }) =>
+			slot.runes.map((rune) => ({ id: rune.id, key: rune.key, name: rune.name, icon: rune.icon })),
+		);
+		for (const rune of slots.flat()) runeMap.set(rune.id, rune);
+		styleMap.set(style.id, { id: style.id, key: style.key, name: style.name, icon: style.icon, slots });
 	}
 
 	runeCache = { version, runes: runeMap, styles: styleMap };
