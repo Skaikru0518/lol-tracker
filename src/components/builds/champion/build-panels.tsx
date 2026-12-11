@@ -37,7 +37,7 @@ export function BuildPanelsSkeleton() {
 		<div className="space-y-4">
 			<Skeleton className="h-84 sm:h-62 lg:h-35" />
 			<div className="grid gap-4 lg:grid-cols-2">
-				<Skeleton className="h-84 sm:h-98" />
+				<Skeleton className="h-75 sm:h-98" />
 				<div className="space-y-4">
 					<Skeleton className="h-47" />
 					<Skeleton className="h-47" />
@@ -77,9 +77,9 @@ export function BuildPanels({
 			<BuildStrip championId={championId} build={build} core={cores && (cores[selected] ?? null)} fresh={changes} />
 			{children}
 			<div className="grid gap-4 lg:grid-cols-2">
-				<Panel>
+				<Panel className="flex flex-col">
 					<PanelHeader title={<Title text="Runes" changed={usual?.runes && runes ? changes.runes : null} />} actions={runes && <Share option={runes} />} />
-					<PanelBody>{runes ? <RuneTrees runes={runes} /> : <EmptyState title="No games yet" />}</PanelBody>
+					<PanelBody className="flex-1">{runes ? <RuneTrees runes={runes} /> : <EmptyState title="No games yet" />}</PanelBody>
 				</Panel>
 				<div className="min-w-0 space-y-4">
 					<Panel>
