@@ -9,12 +9,15 @@ import { type TierEntry } from "@/lib/validators/builds";
 
 /** Opponent picker: the five most played champions of the role, narrowed by typing. */
 export function VsSearch({
+	champion,
 	opponents,
 	value,
 	onChange,
 	championIds,
 	version,
 }: {
+	/** The champion whose page this is. */
+	champion: string;
 	/** The role's tier list; undefined until it has loaded. */
 	opponents: TierEntry[] | undefined;
 	value: string | null;
@@ -28,7 +31,7 @@ export function VsSearch({
 	const [active, setActive] = useState(0);
 	const open = query !== null;
 	const { shown, more } = searchOpponents(opponents ?? [], query ?? "");
-	const unplayed = open && shown.length === 0 ? [...championIds.keys()].find((name) => matchesName(name, query)) : undefined;
+	const unplayed = open && shown.length === 0 ? [...championIds.keys()].find((name) => name !== champion && matchesName(name, query)) : undefined;
 
 	const type = (text: string | null) => {
 		setQuery(text);
@@ -100,7 +103,7 @@ export function VsSearch({
 						})}
 					</ul>
 					{more > 0 && <p className="px-2 py-1.5 text-xs text-muted-foreground">… {more} more, keep typing</p>}
-					{shown.length === 0 && <p className="px-2 py-2 text-xs text-muted-foreground">{unplayed ? `Too few ${unplayed} games in this role` : "No champion found"}</p>}
+					{shown.length === 0 && <p className="px-2 py-2 text-xs text-muted-foreground">{unplayed ? `Too few ${unplayed} games in this role` : "No other champion found"}</p>}
 				</div>
 			)}
 		</div>

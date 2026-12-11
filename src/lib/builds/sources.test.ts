@@ -59,6 +59,15 @@ describe("an answer whose field names changed", () => {
 		expect((await store().getAnalysis("Karma", "UTILITY", "master")).data.build.runes).toBeNull();
 	});
 
+	it("counts as OP.GG being unavailable, with the reason kept", async () => {
+		const sources = createSources(vi.fn(async () => ({ renamed: [] })), createCache({ get: async () => null, set: async () => undefined, deleteBefore: async () => 0 }));
+		for (const load of [() => sources.getTierList(), () => sources.getPartners("Karma", "UTILITY"), () => sources.getPlayers("Karma", "euw")]) {
+			const error = await load().catch((e) => e);
+			expect(error).toBeInstanceOf(OpggError);
+			expect(error.cause).toBeInstanceOf(Error);
+		}
+	});
+
 	it("is refused when a guide has builds but no spell pairs to count the games from", () => {
 		const raw = fixture("guide.json") as { data: object };
 		expect(() => toGuide({ data: { ...raw.data, summoner_spells: undefined } })).toThrow(OpggError);

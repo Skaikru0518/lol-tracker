@@ -232,6 +232,14 @@ const BUILD_FIELDS = [
 
 /** Everything the builds pages read from OP.GG, each answer cached for a day. */
 export function createSources(call: typeof callOpgg, cache: ReturnType<typeof createCache>) {
+	// An answer that no longer fits the schema means the same to a visitor as OP.GG being down
+	const read = <T>(key: string, schema: z.ZodType<T>, load: () => Promise<T>): Promise<Cached<T>> =>
+		cache.read(key, schema, () =>
+			load().catch((error) => {
+				throw error instanceof OpggError ? error : new OpggError(`Unexpected answer for ${key}`, { cause: error });
+			}),
+		);
+
 	const fetchAnalysis = async (name: string, role: Role, rank: BuildRank, fields: string[]) =>
 		toAnalysis(
 			await call("lol_get_champion_analysis", {
@@ -245,7 +253,7 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 
 	/** The Emerald+ tier list; also the source of which roles a champion is played in. */
 	const getTierList = (): Promise<Cached<TierList>> =>
-		cache.read("tiers:emerald", tierListSchema, async () =>
+		read("tiers:emerald", tierListSchema, async () =>
 			toTierList(
 				await call("lol_list_lane_meta_champions", {
 					position: "all",
@@ -255,7 +263,7 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 		);
 
 	const getAnalysis = (name: string, role: Role, rank: BuildRank) =>
-		cache.read(`analysis:${opggKey(name)}:${role}:${rank}`, analysisSchema, async () => {
+		read(`analysis:${opggKey(name)}:${role}:${rank}`, analysisSchema, async () => {
 			const analysis = await fetchAnalysis(name, role, rank, [...STATS_FIELDS, ...BUILD_FIELDS]);
 			// The Emerald+ list only holds champions with enough games for a build; Master+ can really be empty
 			if (rank === "emerald" && isEmpty(analysis.build)) throw new OpggError(`No build for ${name} ${role}`);
@@ -263,12 +271,12 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 		});
 
 	const getGuide = (name: string, role: Role, opponent: string) =>
-		cache.read(`guide:${opggKey(name)}:${role}:${opggKey(opponent)}`, guideSchema, async () =>
+		read(`guide:${opggKey(name)}:${role}:${opggKey(opponent)}`, guideSchema, async () =>
 			toGuide(await call("lol_get_lane_matchup_guide", { my_champion: opggKey(name), opponent_champion: opggKey(opponent), position: OPGG_POSITION[role] })),
 		);
 
 	const getPartners = (name: string, role: Role) =>
-		cache.read(`partners:${opggKey(name)}:${role}`, partnersSchema, async () =>
+		read(`partners:${opggKey(name)}:${role}`, partnersSchema, async () =>
 			toPartners(
 				await call("lol_get_champion_synergies", {
 					champion: opggKey(name),
@@ -280,7 +288,7 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 		);
 
 	const getPlayers = (name: string, platform: Platform) =>
-		cache.read(`players:${opggKey(name)}:${platform}`, championPlayersSchema, async () =>
+		read(`players:${opggKey(name)}:${platform}`, championPlayersSchema, async () =>
 			toPlayers(
 				await call("lol_list_champion_leaderboard", {
 					region: platform.toUpperCase(),
