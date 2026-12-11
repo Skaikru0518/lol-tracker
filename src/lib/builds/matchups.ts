@@ -2,6 +2,17 @@ import { type BuildOption, type Guide, type NamedTally, type Tally } from "@/lib
 
 export const winShare = ({ play, win }: Tally) => (play > 0 ? win / play : 0);
 
+/** Win rate in percent with one decimal; null without games. */
+export function winRate(tally: Tally): number | null {
+	return tally.play > 0 ? Math.round(winShare(tally) * 1000) / 10 : null;
+}
+
+const MIN_PARTNER_GAMES = 100;
+
+export function bestPartners(rows: NamedTally[], count = 5): NamedTally[] {
+	return rows.filter((r) => r.play >= MIN_PARTNER_GAMES).sort((a, b) => winShare(b) - winShare(a)).slice(0, count);
+}
+
 /** A champion's record into each opponent, best first. */
 export function rateOpponents(guides: { name: string; guide: Guide }[]): NamedTally[] {
 	return guides

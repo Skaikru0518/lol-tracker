@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Build, type Guide } from "@/lib/validators/builds";
-import { bestAndWorst, rateOpponents, sumCores } from "./matchups";
+import { bestAndWorst, bestPartners, rateOpponents, sumCores, winRate } from "./matchups";
 
 const build: Build = { runes: null, spells: null, skillMax: null, skills: null, start: null, boots: null, cores: [], late: [] };
 const guide = (play: number, win: number, cores: [number[], number, number][] = []): Guide => ({
@@ -41,6 +41,20 @@ describe("bestAndWorst", () => {
 		expect([best.length, worst.length]).toEqual([4, 3]);
 		expect(bestAndWorst(rated(1))).toEqual({ best: rated(1), worst: [] });
 		expect(bestAndWorst([])).toEqual({ best: [], worst: [] });
+	});
+});
+
+describe("winRate", () => {
+	it("is a percentage with one decimal, and nothing without games", () => {
+		expect(winRate({ play: 3, win: 2 })).toBe(66.7);
+		expect(winRate({ play: 0, win: 0 })).toBeNull();
+	});
+});
+
+describe("bestPartners", () => {
+	it("takes the five best of those with at least 100 games", () => {
+		const rows = [["a", 99, 90], ["b", 100, 51], ["c", 100, 60], ["d", 100, 40], ["e", 100, 52], ["f", 100, 53], ["g", 100, 54]].map(([name, play, win]) => ({ name: String(name), play: Number(play), win: Number(win) }));
+		expect(bestPartners(rows).map((r) => r.name)).toEqual(["c", "g", "f", "e", "b"]);
 	});
 });
 

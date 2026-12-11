@@ -3,14 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Trophy } from "lucide-react";
+import { Hammer, Search, Trophy } from "lucide-react";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 import { SearchSpotlight } from "@/components/layout/search-spotlight";
+import { SHOW_BUILDS } from "@/lib/shared/features";
 import { isTypingTarget } from "@/lib/ui/keyboard";
 import { reconcileOpenedOn } from "@/lib/ui/spotlight";
 
-/** Fixed top bar: logo, search trigger (not on home), theme toggle. */
+const LINKS = [...(SHOW_BUILDS ? [{ href: "/builds", label: "Builds", Icon: Hammer }] : []), { href: "/leaderboard", label: "Leaderboard", Icon: Trophy }];
+
+/** Fixed top bar: logo, search trigger (not on home), page links, theme toggle. */
 export default function Navbar() {
 	const pathname = usePathname();
 	const isHome = pathname === "/";
@@ -64,24 +67,27 @@ export default function Navbar() {
 						<button
 							type="button"
 							onClick={openSpotlight}
-							className="mx-auto flex h-9 w-full max-w-md items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+							className="mx-auto flex h-9 w-full min-w-0 max-w-md items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
 						>
-							<Search className="size-3.5" />
-							<span>Search summoner...</span>
+							<Search className="size-3.5 shrink-0" />
+							<span className="truncate">Search summoner...</span>
 							<kbd className="ml-auto hidden rounded border px-1.5 py-0.5 text-3xs sm:inline">
 								/
 							</kbd>
 						</button>
 					)}
 
-					<Link
-						href="/leaderboard"
-						aria-label="Leaderboard"
-						className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-					>
-						<Trophy className="size-4" />
-						<span className="hidden md:inline">Leaderboard</span>
-					</Link>
+					{LINKS.map(({ href, label, Icon }) => (
+						<Link
+							key={href}
+							href={href}
+							aria-label={label}
+							className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+						>
+							<Icon className="size-4" />
+							<span className="hidden md:inline">{label}</span>
+						</Link>
+					))}
 					<ThemeToggle />
 				</div>
 			</header>

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SHOW_BUILDS } from "@/lib/shared/features";
 import { SITE_URL } from "@/lib/shared/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			changeFrequency: "daily",
 			priority: 1,
 		},
+		...(SHOW_BUILDS ? [{ url: `${baseUrl}/builds`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 }] : []),
 		{
 			url: `${baseUrl}/changelog`,
 			lastModified: new Date(),

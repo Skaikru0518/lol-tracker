@@ -23,7 +23,8 @@ export function readRank(value: string | null): BuildRank | null {
 	return value === null ? "emerald" : (BUILD_RANKS.find((rank) => rank === value) ?? null);
 }
 
-type Context = { params: Promise<{ champion?: string }> };
+// `undefined` on routes without dynamic segments
+type Context = { params: Promise<{ champion?: string } | undefined> };
 
 /** GET handler shared by the builds routes: feature flag, rate limit, 404 for a null answer, 503 when OP.GG fails. */
 export function buildsRoute<T>(scope: string, answer: (query: URLSearchParams, champion: string) => Promise<T | null>) {
@@ -31,7 +32,7 @@ export function buildsRoute<T>(scope: string, answer: (query: URLSearchParams, c
 		if (!SHOW_BUILDS) return NextResponse.json({ error: "Not found" }, { status: 404 });
 		if (rateLimited(req, `builds-${scope}`)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
 		try {
-			const result = await answer(req.nextUrl.searchParams, (await params).champion ?? "");
+			const result = await answer(req.nextUrl.searchParams, (await params)?.champion ?? "");
 			return result === null ? NextResponse.json({ error: "Not found" }, { status: 404 }) : NextResponse.json(result);
 		} catch (error) {
 			if (error instanceof OpggError) return NextResponse.json({ error: "Builds are unavailable, try again in a few minutes" }, { status: 503 });

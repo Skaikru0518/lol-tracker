@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { plainText, runeStatLines } from "./runes";
 
-const pta = { id: 8005, name: "Press the Attack", shortDesc: "", endOfGameStatDescs: ["Total Damage: @eogvar1@", "Bonus Damage: @eogvar2@"] };
+const pta = { id: 8005, name: "Press the Attack", shortDesc: "", icon: "", endOfGameStatDescs: ["Total Damage: @eogvar1@", "Bonus Damage: @eogvar2@"] };
 
 describe("runeStatLines", () => {
 	it("fills the end-of-game templates with the match values", () => {

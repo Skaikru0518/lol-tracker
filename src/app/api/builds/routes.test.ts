@@ -16,6 +16,8 @@ import { GET as vs } from "./[champion]/vs/route";
 const entry = (name: string) => ({ name, play: 200, winRate: 50, roleShare: 50, tier: 3, rank: 9, moved: null });
 const list = { TOP: [], JUNGLE: [], MIDDLE: [], BOTTOM: [], UTILITY: [entry("Karma"), entry("Leona")] };
 const get = (path: string) => new NextRequest(`http://x${path}`);
+// What Next passes to a route without dynamic segments
+const noParams = { params: Promise.resolve(undefined) };
 const ctx = (champion: string) => ({ params: Promise.resolve({ champion }) });
 
 describe("builds routes", () => {
@@ -50,12 +52,12 @@ describe("builds routes", () => {
 		await analysis(get("/api/builds/karma?role=support"), ctx("karma"));
 		expect(sources.getAnalysis).toHaveBeenCalledWith("Karma", "UTILITY", "emerald");
 		expect((await analysis(get("/api/builds/karma?role=support&rank=iron"), ctx("karma"))).status).toBe(404);
-		expect(await (await tiers(get("/api/builds?rank=master"), { params: Promise.resolve({}) })).json()).toEqual({ fetchedAt: null, roles: null });
+		expect(await (await tiers(get("/api/builds?rank=master"), noParams)).json()).toEqual({ fetchedAt: null, roles: null });
 	});
 
 	it("is not there while the feature is off", async () => {
 		features.SHOW_BUILDS = false;
-		expect((await tiers(get("/api/builds"), { params: Promise.resolve({}) })).status).toBe(404);
+		expect((await tiers(get("/api/builds"), noParams)).status).toBe(404);
 		expect(sources.getTierList).not.toHaveBeenCalled();
 	});
 });

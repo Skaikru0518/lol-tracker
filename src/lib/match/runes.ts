@@ -3,6 +3,7 @@ export interface PerkInfo {
 	name: string;
 	shortDesc: string;
 	endOfGameStatDescs: string[];
+	icon: string;
 }
 
 /** Rune text without markup: tags removed, line breaks as spaces, whitespace collapsed. */
