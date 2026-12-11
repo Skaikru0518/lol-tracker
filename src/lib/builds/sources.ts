@@ -131,7 +131,6 @@ export function toAnalysis(raw: unknown): Analysis {
 
 const rawGuide = z.object({
 	data: rawBuild.extend({
-		counters: list(z.object({ champion_name: z.string(), play: z.number() })),
 		opponent_champion_tip: z.string().nullish(),
 		lane_advantage_champion: z.string().nullish(),
 		lane_solo_kill_advantage_champion: z.string().nullish(),
@@ -146,7 +145,6 @@ export function toGuide(raw: unknown): Guide {
 		// Every game has a spell pair, so these add up to the whole matchup
 		play: data.summoner_spells.reduce((sum, s) => sum + s.play, 0),
 		win: data.summoner_spells.reduce((sum, s) => sum + s.win, 0),
-		opponents: data.counters.map((c) => ({ name: c.champion_name, play: c.play })).sort((a, b) => b.play - a.play),
 		tip: data.opponent_champion_tip?.trim() || null,
 		laneEdge: edge(data.lane_advantage_champion),
 		soloKills: edge(data.lane_solo_kill_advantage_champion),
@@ -289,20 +287,15 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 			),
 		);
 
-	/** Record and core builds over the ten most common opponents; each guide is cached on its own, so a missing one is picked up on a later visit. */
+	/** Record and core builds over the ten most played champions of the role; OP.GG's own opponent list leaves most of them out. Each guide is cached on its own, so a missing one is picked up on a later visit. */
 	async function getMatchups(name: string, role: Role): Promise<BuildMatchupsResponse> {
 		const lane = (await getTierList()).data[role].filter((c) => c.name !== name);
-		// Every guide of a champion carries the same opponent list, so the role's most played champion will do
-		const seed = lane.reduce((a, b) => (b.play > a.play ? b : a));
-		const inLane = new Set(lane.map((c) => c.name));
-		const opponents = (await getGuide(name, role, seed.name)).data.opponents.filter((c) => inLane.has(c.name));
-		const common = opponents.slice(0, COMMON_OPPONENTS);
+		const common = lane.sort((a, b) => b.play - a.play).slice(0, COMMON_OPPONENTS);
 		const settled = await Promise.allSettled(common.map((c) => getGuide(name, role, c.name)));
 		const loaded = settled.flatMap((r, i) => (r.status === "fulfilled" ? [{ name: common[i].name, guide: r.value.data, fetchedAt: r.value.fetchedAt }] : []));
 		if (loaded.length < common.length * MIN_GUIDES_SHARE) throw new OpggError(`Only ${loaded.length} of ${common.length} guides for ${name}`);
 		return {
 			fetchedAt: Math.min(Date.now(), ...loaded.map((g) => g.fetchedAt)),
-			opponents,
 			rated: rateOpponents(loaded),
 			cores: sumCores(loaded.map((g) => g.guide)),
 		};

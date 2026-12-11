@@ -44,7 +44,7 @@ OP.GG's terms forbid automated collection and republishing without written permi
 |---|---|---|
 | `lol_list_lane_meta_champions` (`position: all`) | every role's tier list in one call: play, win, role rate, tier 1–5, rank, rank on the previous patch | Emerald+ only, no rank argument |
 | `lol_get_champion_analysis` | per champion, role and rank: one core build, one rune page, spells, skills, starting items, boots, common late items; games, win rate, tier and rank for **every** role of the champion; the patch | one core build only; three counters |
-| `lol_get_lane_matchup_guide` | champion against one opponent: 15 core builds, runes, spells, items, skills, a tip, lane and solo-kill edge, and the champion's opponents with game counts | no rank argument; OP.GG does not state its rank or period |
+| `lol_get_lane_matchup_guide` | champion against one opponent: 15 core builds, runes, spells, items, skills, a tip, lane and solo-kill edge | no rank argument; OP.GG does not state its rank or period |
 | `lol_get_champion_synergies` | the ten partners in one other role | no rank argument |
 | `lol_list_champion_leaderboard` | ten players per server with games, wins and rank | no win rate order, ten only |
 
@@ -109,7 +109,7 @@ A champion has a role when it is on that role's Emerald+ tier list (about 150 ga
 1. **Runes**: both full trees with the chosen runes lit, and the shards; pick rate and games in the header.
 2. **Skill order**: levels 1–15 on a grid.
 3. **Core builds**: up to three; choosing one updates the strip.
-4. **Best matchups** and **Hardest matchups**: the five best and five worst of the ten most common opponents, with games and win rate. Clicking one opens its vs view.
+4. **Best matchups** and **Hardest matchups**: the five best and five worst of the ten most common opponents (the role's ten most played other champions on the Emerald+ list), with games and win rate. Clicking one opens its vs view.
 5. **Best with**: the five best partners with at least 100 games — bot for supports, support for bot, mid for junglers, jungle for mid and top.
 6. **Most Karma games**: the ten players with the most games, top three as cards and the rest as rows, with an EUNE/EUW switch; rows link to our profiles.
 
@@ -119,7 +119,7 @@ A champion has a role when it is on that role's Emerald+ tier list (about 150 ga
 
 **vs view** (`?vs=`): the title becomes "Karma vs Leona" with the opponent's icon on the portrait, and every build panel uses that guide. The stats become win rate, **Lane edge** and **Solo kills** (the champion's name, or "Even"). The rank switch is hidden. Runes and skill order are marked "same as usual" or "changed" against the Emerald+ build; changed items get a gold border. OP.GG's tip is shown when there is one. The matchup, partner and player panels stay, with the current opponent highlighted. The win rate is summed from the guide's spell pairs, the only complete sample in it, and the matchup lists use the same formula, so a row always equals the page it opens.
 
-**vs search**: typing filters the opponents OP.GG has games against in this role, most games first, five at a time, then "… 12 more, keep typing". Arrow keys, Enter and Escape work; × clears. An opponent without games says "No games against X yet".
+**vs search**: typing filters the other champions on the role's Emerald+ list, most played first, five at a time, then "… 12 more, keep typing". Arrow keys, Enter and Escape work; × clears. A champion outside that list says "Too few X games in this role"; a matchup OP.GG has no games for says "No games against X yet".
 
 ### Loading
 
@@ -128,7 +128,7 @@ Each part of the page has its own request, so a slow one never holds up the rest
 | Request | OP.GG calls on the day's first visit |
 |---|---|
 | build (per role and rank) | 1 |
-| matchups: opponents, best and hardest, Emerald+ cores | up to 11 |
+| matchups: best and hardest, Emerald+ cores | up to 10 |
 | partners | 1 |
 | players (per server) | 1 |
 | vs (per opponent) | 0–1: the ten common guides are already stored |
@@ -179,12 +179,11 @@ All through `tools/call` with `{ name, arguments }`; the answer is `result.conte
 |---|---|---|
 | `lol_list_lane_meta_champions` | `position: "all"` | `data.positions.<position>[].{champion,play,win,role_rate,tier,rank,rank_prev_patch}` |
 | `lol_get_champion_analysis` | `game_mode: "ranked"`, `champion`, `position`, `tier: "emerald_plus"` or `"master_plus"` | `data.summary.positions[].{name, stats.{play,win_rate,pick_rate,ban_rate,role_rate,kda}, stats.tier_data.{tier,rank}}`, `data.trends.win.version`; `{ids[],play,win,pick_rate}` of `starter_items`, `boots`, `core_items`, `last_items[]`, `summoner_spells`, `skill_masteries`; `data.skills.{order[],play,win,pick_rate}`; `data.runes.{primary_page_id,primary_rune_ids[],secondary_page_id,secondary_rune_ids[],stat_mod_ids[],play,win,pick_rate}` |
-| `lol_get_lane_matchup_guide` | `my_champion`, `opponent_champion`, `position` | the same names, but always as lists, most played first; `counters[].{champion_name,play}`, `opponent_champion_tip`, `lane_advantage_champion`, `lane_solo_kill_advantage_champion` (a name or `EVEN`) |
+| `lol_get_lane_matchup_guide` | `my_champion`, `opponent_champion`, `position` | the same names, but always as lists, most played first; `opponent_champion_tip`, `lane_advantage_champion`, `lane_solo_kill_advantage_champion` (a name or `EVEN`) |
 | `lol_get_champion_synergies` | `champion`, `my_position`, `synergy_position` | `data.synergies[].{synergy_champion_name,play,win}` |
 | `lol_list_champion_leaderboard` | `region: "EUNE"` or `"EUW"`, `champion` | `leaderboard[].{rank, summoner.{game_name,tagline}, summoner.league_stats[].{game_type, tier_info.{tier,division,lp}}, most_champion_stat.{play,win}}` |
 
 - `win_rate` fields are rounded to whole percents; win rates with a decimal are computed from `win` and `play`. The analysis has no `win` per role, so the hero and the Master+ tiles show whole percents.
 - Ranked solo is `game_type: "SOLORANKED"`; a player may have none.
 - The analysis omits groups it has no games for (Karma jungle has no build at all).
-- A champion's opponent list is the same in every guide it has for that role, so one guide against the role's most played champion yields it.
-- The common opponents are the ten with the most games in that list.
+- The guide's own `counters` list is not usable for opponents: it holds only matchups with about 30 games in a small sample (Nunu jungle: one, Aurelion Sol mid: none), while a guide exists for every matchup (Nunu into Lee Sin: 295 games).

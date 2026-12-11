@@ -37,7 +37,6 @@ describe("toGuide", () => {
 		expect(guide.build.spells?.ids).toEqual([4, 7]);
 		expect(guide.build.cores[0]).toEqual({ ids: [6620, 6617, 3222], play: 27, win: 16, pickRate: 10.6 });
 		expect(guide.laneEdge).toBe("Karma");
-		expect(guide.opponents).toHaveLength(28);
 	});
 
 	it("drops an even edge and an empty tip", () => {
@@ -91,22 +90,20 @@ describe("getMatchups", () => {
 
 	it("rates the ten most common opponents with one call each, and none the second time", async () => {
 		const { call, sources } = setup([]);
-		const { rated, opponents, cores } = await sources.getMatchups("Karma", "UTILITY");
+		const { rated, cores } = await sources.getMatchups("Thresh", "UTILITY");
 		expect(rated).toHaveLength(10);
-		expect(opponents[0].play).toBeGreaterThanOrEqual(opponents[1].play);
+		expect(rated.map((c) => c.name)).toEqual(expect.arrayContaining(["Nautilus", "Lulu"]));
+		expect(rated.map((c) => c.name)).not.toContain("Thresh");
 		expect(cores).toHaveLength(3);
-		const calls = call.mock.calls.length;
-		expect(calls).toBeLessThanOrEqual(12);
-		await sources.getMatchups("Karma", "UTILITY");
-		expect(call).toHaveBeenCalledTimes(calls);
+		expect(call).toHaveBeenCalledTimes(11);
+		await sources.getMatchups("Thresh", "UTILITY");
+		expect(call).toHaveBeenCalledTimes(11);
 	});
 
 	it("shows what loaded when six of ten did, and fails below that", async () => {
 		const first = await setup([]).sources.getMatchups("Karma", "UTILITY");
 		const common = first.rated.map((c) => c.name.replace("'", "").replace(/ /g, "_").toUpperCase());
-		const seed = "THRESH";
-		const others = common.filter((key) => key !== seed);
-		expect((await setup(others.slice(0, 4)).sources.getMatchups("Karma", "UTILITY")).rated).toHaveLength(6);
-		await expect(setup(others.slice(0, 5)).sources.getMatchups("Karma", "UTILITY")).rejects.toThrow();
+		expect((await setup(common.slice(0, 4)).sources.getMatchups("Karma", "UTILITY")).rated).toHaveLength(6);
+		await expect(setup(common.slice(0, 5)).sources.getMatchups("Karma", "UTILITY")).rejects.toThrow();
 	});
 });

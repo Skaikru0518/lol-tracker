@@ -22,7 +22,6 @@ export const buildSchema = z.object({
 });
 
 const role = z.enum(ROLES);
-const opponent = z.object({ name: z.string(), play: z.number() });
 const named = tally.extend({ name: z.string() });
 
 export const analysisSchema = z.object({
@@ -45,7 +44,6 @@ export const analysisSchema = z.object({
 
 export const guideSchema = tally.extend({
 	build: buildSchema,
-	opponents: z.array(opponent),
 	tip: z.string().nullable(),
 	laneEdge: z.string().nullable(),
 	soloKills: z.string().nullable(),
@@ -76,7 +74,7 @@ export const championPlayersSchema = z.array(
 
 export const buildTiersResponseSchema = z.object({ fetchedAt: z.number().nullable(), roles: tierListSchema.nullable() });
 export const buildAnalysisResponseSchema = analysisSchema.extend({ fetchedAt: z.number() });
-export const buildMatchupsResponseSchema = z.object({ fetchedAt: z.number(), opponents: z.array(opponent), rated: z.array(named), cores: z.array(option) });
+export const buildMatchupsResponseSchema = z.object({ fetchedAt: z.number(), rated: z.array(named), cores: z.array(option) });
 export const buildPartnersResponseSchema = z.object({ role, rows: partnersSchema });
 export const championPlayersResponseSchema = z.object({ rows: championPlayersSchema });
 export const buildVsResponseSchema = guideSchema.extend({ fetchedAt: z.number() });
@@ -87,7 +85,6 @@ export type Build = z.infer<typeof buildSchema>;
 export type Analysis = z.infer<typeof analysisSchema>;
 export type RoleStats = Analysis["roles"][number];
 export type Guide = z.infer<typeof guideSchema>;
-export type Opponent = z.infer<typeof opponent>;
 export type NamedTally = z.infer<typeof named>;
 export type TierEntry = z.infer<typeof tierEntry>;
 export type TierList = z.infer<typeof tierListSchema>;

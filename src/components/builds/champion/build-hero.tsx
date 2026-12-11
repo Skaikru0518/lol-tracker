@@ -45,7 +45,7 @@ export function BuildHero({
 						? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-10 w-14" />)
 						: stats.map(({ label, value, tone }) => (
 								<div key={label} className="flex flex-col-reverse">
-									<dt className="text-xs text-muted-foreground">{label}</dt>
+									<dt className="text-xs text-foreground/75">{label}</dt>
 									<dd className={cn("text-lg font-bold tabular-nums sm:text-2xl sm:leading-7", tone === "win" ? "text-win" : tone === "loss" ? "text-loss" : "text-foreground")}>{value}</dd>
 								</div>
 							))}

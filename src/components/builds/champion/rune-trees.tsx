@@ -33,7 +33,7 @@ export function RuneTrees({ runes }: { runes: NonNullable<Build["runes"]> }) {
 	const { data } = useRunes();
 	const { data: perks } = usePerks();
 	return (
-		<div className="flex min-h-64 justify-evenly gap-4 sm:min-h-80 sm:gap-8">
+		<div className="flex min-h-56 justify-evenly gap-4 sm:min-h-68 sm:gap-8">
 			<Tree style={data?.styles.get(runes.primary)} picked={runes.primaryIds} keystones />
 			<div>
 				<Tree style={data?.styles.get(runes.secondary)} picked={runes.secondaryIds} keystones={false} />

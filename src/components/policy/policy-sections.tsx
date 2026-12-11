@@ -1,3 +1,5 @@
+import { SHOW_BUILDS } from "@/lib/shared/features";
+
 /** Date shown under the policy title. */
 export const POLICY_UPDATED = "October 10, 2026";
 
@@ -38,6 +40,12 @@ export const POLICY_SECTIONS: { id: string; title: string; body: React.ReactNode
 					<li><span className="font-medium">Live game</span> — current game info (if in a game)</li>
 					<li><span className="font-medium">LP history</span> — snapshots of ranked LP over time (tracked automatically)</li>
 				</ul>
+				{SHOW_BUILDS && (
+					<p className="mt-3">
+						The Builds pages are the exception: they show champion statistics from{" "}
+						<span className="font-semibold">OP.GG</span>. Nothing about you is sent to OP.GG.
+					</p>
+				)}
 			</>
 		),
 	},

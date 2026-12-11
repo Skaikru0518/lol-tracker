@@ -151,7 +151,7 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 				heading={
 					vs ? (
 						<>
-							{name} <span className="font-medium text-muted-foreground">vs</span> {vs}
+							{name} <span className="font-medium text-foreground/60">vs</span> {vs}
 						</>
 					) : (
 						`${name} build`
@@ -161,6 +161,7 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 				source={
 					<SourceLine
 						championId={id}
+						className="text-foreground/75"
 						parts={[
 							analysis.data?.patch && `Patch ${analysis.data.patch}`,
 							vs ? versus.data && `${count(versus.data.play)} games in this matchup` : stats && `${count(stats.play)} ranked games`,
@@ -174,7 +175,7 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 				<div className="mx-auto flex min-h-15 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
 					<RoleSwitch value={role} onChange={(next) => go({ role: next, vs: null })} shares={Object.fromEntries(lanes.map((l) => [l.role, l.roleShare]))} className={BARE} />
 					{!vs && <RankSwitch value={rank} onChange={(next) => go({ rank: next })} className={BARE} />}
-					<VsSearch opponents={matchups.data?.opponents} value={vs} onChange={openMatchup} championIds={championIds} version={version} />
+					<VsSearch opponents={list && role ? list[role].filter((c) => c.name !== name) : undefined} value={vs} onChange={openMatchup} championIds={championIds} version={version} />
 				</div>
 			</div>
 			<div className="mx-auto max-w-6xl space-y-4 px-4 pt-5 pb-12">

@@ -7,7 +7,6 @@ const guide = (play: number, win: number, cores: [number[], number, number][] = 
 	build: { ...build, cores: cores.map(([ids, p, w]) => ({ ids, play: p, win: w, pickRate: 0 })) },
 	play,
 	win,
-	opponents: [],
 	tip: null,
 	laneEdge: null,
 	soloKills: null,

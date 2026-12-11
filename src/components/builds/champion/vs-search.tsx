@@ -5,9 +5,9 @@ import { X } from "lucide-react";
 import { ChampionIcon } from "@/components/ui/champion-icon";
 import { matchesName, searchOpponents } from "@/lib/builds/search";
 import { cn } from "@/lib/utils";
-import { type Opponent } from "@/lib/validators/builds";
+import { type TierEntry } from "@/lib/validators/builds";
 
-/** Opponent picker: the most played five, narrowed by typing. */
+/** Opponent picker: the five most played champions of the role, narrowed by typing. */
 export function VsSearch({
 	opponents,
 	value,
@@ -15,8 +15,8 @@ export function VsSearch({
 	championIds,
 	version,
 }: {
-	/** undefined until they are known. */
-	opponents: Opponent[] | undefined;
+	/** The role's tier list; undefined until it has loaded. */
+	opponents: TierEntry[] | undefined;
 	value: string | null;
 	onChange: (opponent: string | null) => void;
 	championIds: Map<string, string>;
@@ -95,13 +95,12 @@ export function VsSearch({
 								>
 									{id && <ChampionIcon version={version} championName={id} size={24} />}
 									<span className="truncate font-medium">{opponent.name}</span>
-									<span className="ml-auto shrink-0 text-2xs tabular-nums text-muted-foreground">{opponent.play.toLocaleString("en-US")} games</span>
 								</li>
 							);
 						})}
 					</ul>
 					{more > 0 && <p className="px-2 py-1.5 text-xs text-muted-foreground">… {more} more, keep typing</p>}
-					{shown.length === 0 && <p className="px-2 py-2 text-xs text-muted-foreground">{unplayed ? `No games against ${unplayed} yet` : "No champion found"}</p>}
+					{shown.length === 0 && <p className="px-2 py-2 text-xs text-muted-foreground">{unplayed ? `Too few ${unplayed} games in this role` : "No champion found"}</p>}
 				</div>
 			)}
 		</div>

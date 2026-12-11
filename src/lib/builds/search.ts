@@ -1,5 +1,5 @@
 import { ROLES, type Role } from "@/lib/performance/roles";
-import { type Opponent, type TierList } from "@/lib/validators/builds";
+import { type TierEntry, type TierList } from "@/lib/validators/builds";
 import { championSlug } from "./champions";
 
 /** A blank query matches every name. */
@@ -10,7 +10,7 @@ export function matchesName(name: string, query: string): boolean {
 }
 
 /** The most played opponents matching the query, and how many more there are. */
-export function searchOpponents(opponents: Opponent[], query: string, limit = 5): { shown: Opponent[]; more: number } {
+export function searchOpponents<T extends Pick<TierEntry, "name" | "play">>(opponents: T[], query: string, limit = 5): { shown: T[]; more: number } {
 	const found = opponents.filter((o) => matchesName(o.name, query)).sort((a, b) => b.play - a.play);
 	return { shown: found.slice(0, limit), more: Math.max(0, found.length - limit) };
 }

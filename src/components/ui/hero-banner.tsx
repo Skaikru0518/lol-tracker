@@ -29,7 +29,7 @@ export function HeroBanner({
 				{art ? (
 					<>
 						<div className="absolute inset-0 bg-gradient-to-r from-background/85 via-background/25 via-45% to-transparent to-70% max-sm:hidden" />
-						<div className="absolute inset-0 bg-gradient-to-b from-transparent from-25% via-background/80 via-75% to-background sm:from-45%" />
+						<div className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-background/80 via-60% to-background sm:from-45% sm:via-75%" />
 					</>
 				) : (
 					<>
