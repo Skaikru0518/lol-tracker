@@ -172,6 +172,12 @@ model LadderName {
   updatedAt   DateTime  @updatedAt
 }
 
+model OpggCache {
+  key       String   @id
+  data      Json
+  fetchedAt DateTime
+}
+
 model AppSettings {
   id    String @id @default(cuid())
   key   String @unique
