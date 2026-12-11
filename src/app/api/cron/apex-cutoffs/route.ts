@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { isAuthorizedCronRequest } from "@/lib/server/cron-auth";
 import { withApiLog } from "@/lib/server/log";
+import { startMasterTiers } from "@/lib/builds/master-tiers";
 import { PLATFORM_LIST } from "@/lib/game/platforms";
 import { forceRefreshApexCutoffs } from "@/lib/summoner/profile/apex-cutoffs-store";
 import { startLadderDetails } from "@/lib/ladder/fill";
@@ -25,6 +26,8 @@ async function getHandler(req: Request) {
 		// Names, roles and recent champions of the top 100s come after the response: the paced lookups outlast the caller's timeout
 		const details = startLadderDetails("cron/apex-cutoffs");
 		if (details.started) after(() => details.done);
+		const builds = startMasterTiers("cron/apex-cutoffs");
+		if (builds.started) after(() => builds.done);
 		return NextResponse.json({ ok: true, cutoffs, ladder: ladderOk });
 	} catch (error) {
 		console.error("[cron/apex-cutoffs] run failed:", error);

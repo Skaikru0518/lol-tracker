@@ -294,7 +294,8 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 		const lane = (await getTierList()).data[role].filter((c) => c.name !== name);
 		// Every guide of a champion carries the same opponent list, so the role's most played champion will do
 		const seed = lane.reduce((a, b) => (b.play > a.play ? b : a));
-		const { opponents } = (await getGuide(name, role, seed.name)).data;
+		const inLane = new Set(lane.map((c) => c.name));
+		const opponents = (await getGuide(name, role, seed.name)).data.opponents.filter((c) => inLane.has(c.name));
 		const common = opponents.slice(0, COMMON_OPPONENTS);
 		const settled = await Promise.allSettled(common.map((c) => getGuide(name, role, c.name)));
 		const loaded = settled.flatMap((r, i) => (r.status === "fulfilled" ? [{ name: common[i].name, guide: r.value.data, fetchedAt: r.value.fetchedAt }] : []));
