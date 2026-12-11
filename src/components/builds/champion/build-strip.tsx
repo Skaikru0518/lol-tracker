@@ -50,7 +50,9 @@ export function BuildStrip({
 	const { data } = useRunes();
 	const { runes, spells, skillMax, start, boots } = build;
 	const taken = [...(core?.ids ?? []), ...(boots?.ids ?? [])];
-	const late = build.late.filter((o) => o.play >= MIN_LATE_GAMES && !taken.includes(o.ids[0])).slice(0, 3);
+	const worthIt = (options: BuildOption[]) => options.filter((o) => o.play >= MIN_LATE_GAMES && !taken.includes(o.ids[0])).slice(0, 3);
+	const fourth = worthIt(build.fourth);
+	const late = fourth.length > 0 ? fourth : worthIt(build.late);
 	const isFresh = (id: number) => fresh.items.includes(id);
 
 	return (
@@ -128,7 +130,7 @@ export function BuildStrip({
 									</div>
 								))}
 							</div>
-							<p className="mt-1 text-xs text-muted-foreground">Also built</p>
+							<p className="mt-1 text-xs text-muted-foreground">{fourth.length > 0 ? "4th item" : "Also built"}</p>
 						</div>
 					</>
 				)}

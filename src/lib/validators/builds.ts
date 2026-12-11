@@ -18,6 +18,8 @@ export const buildSchema = z.object({
 	start: option.nullable(),
 	boots: option.nullable(),
 	cores: z.array(option),
+	// Only ARAM has enough games for a fourth item; rows stored before it was read have none
+	fourth: z.array(option).default([]),
 	late: z.array(option),
 });
 
@@ -41,6 +43,13 @@ export const analysisSchema = z.object({
 		}),
 	),
 });
+
+export const aramSchema = z.object({
+	build: buildSchema,
+	patch: z.string().nullable(),
+	stats: z.object({ play: z.number(), winRate: z.number(), pickRate: z.number(), kda: z.number(), tier: z.number(), rank: z.number() }).nullable(),
+});
+export const augmentsSchema = z.array(z.object({ id: z.number(), name: z.string(), description: z.string() }));
 
 export const guideSchema = tally.extend({
 	build: buildSchema,
@@ -74,6 +83,7 @@ export const championPlayersSchema = z.array(
 
 export const buildTiersResponseSchema = z.object({ fetchedAt: z.number().nullable(), roles: tierListSchema.nullable() });
 export const buildAnalysisResponseSchema = analysisSchema.extend({ fetchedAt: z.number() });
+export const buildAramResponseSchema = aramSchema.extend({ augments: augmentsSchema.nullable(), fetchedAt: z.number() });
 export const buildMatchupsResponseSchema = z.object({ fetchedAt: z.number(), rated: z.array(named), cores: z.array(option) });
 export const buildPartnersResponseSchema = z.object({ role, rows: partnersSchema });
 export const championPlayersResponseSchema = z.object({ rows: championPlayersSchema });
@@ -83,6 +93,8 @@ export type Tally = z.infer<typeof tally>;
 export type BuildOption = z.infer<typeof option>;
 export type Build = z.infer<typeof buildSchema>;
 export type Analysis = z.infer<typeof analysisSchema>;
+export type Aram = z.infer<typeof aramSchema>;
+export type Augment = z.infer<typeof augmentsSchema>[number];
 export type RoleStats = Analysis["roles"][number];
 export type Guide = z.infer<typeof guideSchema>;
 export type NamedTally = z.infer<typeof named>;
@@ -91,6 +103,7 @@ export type TierList = z.infer<typeof tierListSchema>;
 export type ChampionPlayer = z.infer<typeof championPlayersSchema>[number];
 export type BuildTiersResponse = z.infer<typeof buildTiersResponseSchema>;
 export type BuildAnalysisResponse = z.infer<typeof buildAnalysisResponseSchema>;
+export type BuildAramResponse = z.infer<typeof buildAramResponseSchema>;
 export type BuildMatchupsResponse = z.infer<typeof buildMatchupsResponseSchema>;
 export type BuildPartnersResponse = z.infer<typeof buildPartnersResponseSchema>;
 export type ChampionPlayersResponse = z.infer<typeof championPlayersResponseSchema>;

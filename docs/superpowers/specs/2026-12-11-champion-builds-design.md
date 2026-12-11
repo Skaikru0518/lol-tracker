@@ -187,3 +187,11 @@ All through `tools/call` with `{ name, arguments }`; the answer is `result.conte
 - Ranked solo is `game_type: "SOLORANKED"`; a player may have none.
 - The analysis omits groups it has no games for (Karma jungle has no build at all).
 - The guide's own `counters` list is not usable for opponents: it holds only matchups with about 30 games in a small sample (Nunu jungle: one, Aurelion Sol mid: none), while a guide exists for every matchup (Nunu into Lee Sin: 295 games).
+
+## ARAM (added after the first version)
+
+- A SoloQ / ARAM switch on the champion page, SoloQ by default; the URL holds it as `mode=aram`.
+- ARAM has one build per champion over all ranks: strip, runes, skill order and augments. Roles, ranks, opponents, partners and players belong to SoloQ and are hidden.
+- After the core the strip shows the fourth item, for options with at least 10 games. SoloQ keeps "Also built": OP.GG has fewer than ten games for its fourth items there.
+- Augments are the ARAM: Mayhem ones, five per rarity in OP.GG's order. Its last tier holds augments with a handful of games and is left out. Icons and rarity come from CommunityDragon.
+- URF is not possible: OP.GG's server asks for position NONE, and its MCP tool refuses that value (checked 2026-12-11).

@@ -1,0 +1,12 @@
+class LolGetChampionAnalysis: data
+class Data: summary,core_items,boots,starter_items,last_items,fourth_items,summoner_spells,runes,skills,skill_masteries,trends,counters_meta
+class Summary: average_stats
+class AverageStats: play,win_rate,pick_rate,kda,tier,rank
+class CoreItems: ids,play,win,pick_rate
+class Runes: primary_page_id,primary_rune_ids,secondary_page_id,secondary_rune_ids,stat_mod_ids,play,win,pick_rate
+class Skills: order,play,win,pick_rate
+class Trends: win
+class Win: version
+class CountersMeta: message
+
+LolGetChampionAnalysis(Data(Summary(AverageStats(410,0.45,0.08,4.41,5,168)),CoreItems([3118,6655,4646],17,5,0.06),CoreItems([3020],202,91,0.61),CoreItems([2031,3802],229,106,0.57),[CoreItems([3118],231,111,0.61),CoreItems([6655],187,79,0.49),CoreItems([4645],121,47,0.32)],[CoreItems([4645],44,17,0.14),CoreItems([3089],43,18,0.14),CoreItems([3165],28,11,0.09)],CoreItems([3,4],210,99,0.55),Runes(8100,[8128,8126,8140,8106],8000,[8009,8014],[5008,5008,5001],156,71,0.41),Skills(["Q","W","E","Q","Q","R","Q","E","Q","E","R","E","E","W","W"],126,56,0.45),CoreItems(["Q","E","W"],227,101,0.8),Trends(Win("16.24")),CountersMeta("Insufficient matchup sample. See data.summary.positions[].counters[] for raw matchup data (smaller sample).")))

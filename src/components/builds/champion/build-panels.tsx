@@ -55,6 +55,7 @@ export function BuildPanels({
 	coresNote,
 	sample = false,
 	usual,
+	aside,
 	children,
 }: {
 	championId: string;
@@ -65,6 +66,8 @@ export function BuildPanels({
 	sample?: boolean;
 	/** The champion's everyday build, to mark what a matchup changes. */
 	usual?: Build;
+	/** Shown under the skill order and core builds. */
+	aside?: React.ReactNode;
 	/** Shown right under the strip. */
 	children?: React.ReactNode;
 }) {
@@ -104,6 +107,7 @@ export function BuildPanels({
 							</Panel>
 						)
 					)}
+					{aside}
 				</div>
 			</div>
 		</div>

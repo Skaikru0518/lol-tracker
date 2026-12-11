@@ -11,6 +11,7 @@ const usual: Build = {
 	start: { ids: [2003, 2003], ...n },
 	boots: { ids: [3158], ...n },
 	cores: [{ ids: [1001, 1002, 1003], ...n }],
+	fourth: [],
 	late: [],
 };
 

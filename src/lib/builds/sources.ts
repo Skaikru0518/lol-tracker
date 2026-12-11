@@ -1,9 +1,15 @@
 import { z } from "zod";
 import { type Platform } from "@/lib/game/platforms";
+import { getChampionMap, getDDragonVersion } from "@/lib/game/icon-helpers";
+import { plainText } from "@/lib/match/runes";
 import { ROLES, type Role } from "@/lib/performance/roles";
 import {
 	type Analysis,
 	analysisSchema,
+	type Aram,
+	aramSchema,
+	type Augment,
+	augmentsSchema,
 	type Build,
 	type BuildMatchupsResponse,
 	type BuildRank,
@@ -17,7 +23,7 @@ import {
 	tierListSchema,
 } from "@/lib/validators/builds";
 import { type Cached, type createCache, opggCache } from "./cache";
-import { opggKey } from "./champions";
+import { championSlug, findBuildChampion, opggKey } from "./champions";
 import { rateOpponents, sumCores } from "./matchups";
 import { callOpgg, OpggError } from "./opgg-client";
 import { OPGG_POSITION, PARTNER_ROLE, roleFromOpgg } from "./roles";
@@ -54,6 +60,7 @@ const rawBuild = z.object({
 	starter_items: list(rawOption),
 	boots: list(rawOption),
 	core_items: list(rawOption),
+	fourth_items: list(rawOption),
 	last_items: list(rawOption),
 });
 
@@ -81,6 +88,7 @@ function toBuild(raw: z.infer<typeof rawBuild>): Build {
 		start: first(raw.starter_items),
 		boots: first(raw.boots),
 		cores: raw.core_items.slice(0, CORES_KEPT).map(toOption),
+		fourth: raw.fourth_items.map(toOption),
 		late: raw.last_items.map(toOption),
 	};
 }
@@ -129,6 +137,38 @@ export function toAnalysis(raw: unknown): Analysis {
 			];
 		}),
 	};
+}
+
+const rawAram = z.object({
+	data: rawBuild.extend({
+		trends: z.object({ win: z.object({ version: z.string() }).nullish() }).nullish(),
+		summary: z.object({
+			average_stats: z.object({ play: z.number(), win_rate: z.number(), pick_rate: z.number(), kda: z.number(), tier: z.number(), rank: z.number() }).nullish(),
+		}),
+	}),
+});
+
+export function toAram(raw: unknown): Aram {
+	const { data } = rawAram.parse(raw);
+	const build = toBuild(data);
+	if (isEmpty(build)) throw new OpggError("The ARAM answer has no build");
+	const stats = data.summary.average_stats;
+	return {
+		build,
+		patch: data.trends?.win?.version ?? null,
+		stats: stats ? { play: stats.play, winRate: percent(stats.win_rate), pickRate: percent(stats.pick_rate), kda: stats.kda, tier: stats.tier, rank: stats.rank } : null,
+	};
+}
+
+// OP.GG puts every augment with only a handful of games in its last tier
+const LAST_AUGMENT_TIER = 5;
+const rawAugments = z.object({ data: z.object({ augments: z.array(z.object({ id: z.number(), name: z.string().nullish(), desc: z.string().nullish(), tier: z.number() })) }) });
+
+export function toAugments(raw: unknown): Augment[] {
+	return rawAugments.parse(raw).data.augments.flatMap(({ id, name, desc, tier }) =>
+		// A lone ? stands for a number OP.GG could not fill in
+		name && tier < LAST_AUGMENT_TIER ? [{ id, name, description: plainText(desc ?? "").replace(/\?+/g, "X") }] : [],
+	);
 }
 
 const rawGuide = z.object({
@@ -230,6 +270,8 @@ const BUILD_FIELDS = [
 	"data.runes.{primary_page_id,primary_rune_ids[],secondary_page_id,secondary_rune_ids[],stat_mod_ids[],play,win,pick_rate}",
 ];
 
+const ARAM_FIELDS = ["data.summary.average_stats.{play,win_rate,pick_rate,kda,tier,rank}", `data.fourth_items[].${OPTION_FIELDS}`, ...BUILD_FIELDS];
+
 /** Everything the builds pages read from OP.GG, each answer cached for a day. */
 export function createSources(call: typeof callOpgg, cache: ReturnType<typeof createCache>) {
 	// An answer that no longer fits the schema means the same to a visitor as OP.GG being down
@@ -268,6 +310,19 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 			// The Emerald+ list only holds champions with enough games for a build; Master+ can really be empty
 			if (rank === "emerald" && isEmpty(analysis.build)) throw new OpggError(`No build for ${name} ${role}`);
 			return analysis;
+		});
+
+	const getAram = (name: string) =>
+		read(`aram:${opggKey(name)}`, aramSchema, async () =>
+			// The answer is the same for every position, but one has to be given
+			toAram(await call("lol_get_champion_analysis", { game_mode: "aram", champion: opggKey(name), position: "mid", desired_output_fields: ARAM_FIELDS })),
+		);
+
+	const getAugments = (name: string) =>
+		read(`augments:${opggKey(name)}`, augmentsSchema, async () => {
+			const champion = findBuildChampion(await getChampionMap(await getDDragonVersion()), championSlug(name));
+			if (!champion) throw new Error(`No champion id for ${name}`);
+			return toAugments(await call("lol_list_aram_augments", { champion_id: Number(champion.key), desired_output_fields: ["data.augments[].{id,name,desc,tier}"] }));
 		});
 
 	const getGuide = (name: string, role: Role, opponent: string) =>
@@ -318,7 +373,7 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 		};
 	}
 
-	return { getTierList, getAnalysis, getGuide, getPartners, getPlayers, getMatchups, getRoleStats: (name: string, rank: BuildRank) => fetchAnalysis(name, "MIDDLE", rank, STATS_FIELDS).then((a) => a.roles) };
+	return { getTierList, getAnalysis, getAram, getAugments, getGuide, getPartners, getPlayers, getMatchups, getRoleStats: (name: string, rank: BuildRank) => fetchAnalysis(name, "MIDDLE", rank, STATS_FIELDS).then((a) => a.roles) };
 }
 
 export const sources = createSources(callOpgg, opggCache);

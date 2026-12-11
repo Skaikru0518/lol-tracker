@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const sources = vi.hoisted(() => ({ getTierList: vi.fn(), getGuide: vi.fn(), getAnalysis: vi.fn() }));
+const sources = vi.hoisted(() => ({ getTierList: vi.fn(), getGuide: vi.fn(), getAnalysis: vi.fn(), getAram: vi.fn(), getAugments: vi.fn() }));
 vi.mock("@/lib/builds/sources", () => ({ sources }));
 const peek = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/builds/cache", () => ({ opggCache: { peek } }));
@@ -13,6 +13,7 @@ import { OpggError } from "@/lib/builds/opgg-client";
 import { GET as tiers } from "./route";
 import { GET as analysis } from "./[champion]/route";
 import { GET as vs } from "./[champion]/vs/route";
+import { GET as aram } from "./[champion]/aram/route";
 
 const entry = (name: string) => ({ name, play: 200, winRate: 50, roleShare: 50, tier: 3, rank: 9, moved: null });
 const list = { TOP: [], JUNGLE: [], MIDDLE: [], BOTTOM: [], UTILITY: [entry("Karma"), entry("Leona")] };
@@ -55,6 +56,13 @@ describe("builds routes", () => {
 		expect(sources.getAnalysis).toHaveBeenCalledWith("Karma", "UTILITY", "emerald");
 		expect((await analysis(get("/api/builds/karma?role=support&rank=iron"), ctx("karma"))).status).toBe(404);
 		expect(await (await tiers(get("/api/builds?rank=master"), noParams)).json()).toEqual({ fetchedAt: null, roles: null });
+	});
+
+	it("answers an ARAM build even when the augments fail", async () => {
+		sources.getAram.mockResolvedValue({ data: { patch: "16.24" }, fetchedAt: 3 });
+		sources.getAugments.mockRejectedValue(new OpggError("down"));
+		expect(await (await aram(get("/api/builds/karma/aram"), ctx("karma"))).json()).toEqual({ patch: "16.24", augments: null, fetchedAt: 3 });
+		expect((await aram(get("/api/builds/nobody/aram"), ctx("nobody"))).status).toBe(404);
 	});
 
 	it("leaves Master+ entries out when the champion page has no such role to open", async () => {

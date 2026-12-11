@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { HttpError, retryUnlessNotFound } from "@/lib/shared/http-error";
 import { type PerkInfo } from "@/lib/match/runes";
 
-const GAME_DATA = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default";
+export const GAME_DATA = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default";
 const PERKS_URL = `${GAME_DATA}/v1/perks.json`;
 
-const iconUrl = (path: string) => GAME_DATA + path.toLowerCase().replace("/lol-game-data/assets", "");
+/** Address of a game file from its path in the client data. */
+export const iconUrl = (path: string) => GAME_DATA + path.toLowerCase().replace("/lol-game-data/assets", "");
 
 interface RawPerk {
 	id: number;

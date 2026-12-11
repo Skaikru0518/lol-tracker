@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { ChampionIcon } from "@/components/ui/champion-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
-import { useBuildAnalysis, useBuildMatchups, useBuildPartners, useBuildTiers, useBuildVs } from "@/hooks/useBuilds";
+import { useBuildAnalysis, useBuildAram, useBuildMatchups, useBuildPartners, useBuildTiers, useBuildVs } from "@/hooks/useBuilds";
 import { useChampionIds } from "@/hooks/useChampions";
 import { championSlug } from "@/lib/builds/champions";
 import { bestAndWorst, bestPartners, winRate } from "@/lib/builds/matchups";
@@ -13,10 +13,12 @@ import { buildHref, type BuildState, lanesOf, readBuildRank, readBuildState } fr
 import { ROLE_LABELS } from "@/lib/performance/roles";
 import { HttpError } from "@/lib/shared/http-error";
 import { queryFailed } from "@/lib/shared/query-state";
+import { ModeSwitch } from "../mode-switch";
 import { RankSwitch } from "../rank-switch";
 import { RoleSwitch } from "../role-switch";
 import { SourceLine } from "../source-line";
 import { TierBadge } from "../tier-badge";
+import { AugmentsPanel } from "./augments-panel";
 import { BuildHero, type HeroStat } from "./build-hero";
 import { BuildPanels, BuildPanelsSkeleton } from "./build-panels";
 import { FEW_GAMES } from "./build-strip";
@@ -37,30 +39,35 @@ function Message({ title, description, action }: { title: string; description?: 
 	);
 }
 
-/** One champion's build at a role and rank, or against one opponent; the URL holds all three. */
+/** One champion's build at a role and rank, against one opponent, or in ARAM; the URL holds it all. */
 export function ChampionBuildPage({ id, name, title, version }: { id: string; name: string; title?: string; version: string }) {
 	const slug = championSlug(name);
 	const params = useSearchParams();
 	const championIds = useChampionIds();
 	const tiers = useBuildTiers("emerald");
 	const list = tiers.data?.roles;
-	const { role, rank, vs } = list ? readBuildState(params, list, slug) : { role: null, rank: readBuildRank(params), vs: null };
+	const { role, rank, vs, mode } = list ? readBuildState(params, list, slug) : { role: null, rank: readBuildRank(params), vs: null, mode: null };
 	const lanes = list ? lanesOf(list, slug) : [];
 
 	// A matchup is compared with the Emerald+ build, whatever rank was open before
-	const analysis = useBuildAnalysis(slug, role, vs ? "emerald" : rank);
-	const matchups = useBuildMatchups(slug, role);
-	const partners = useBuildPartners(slug, role);
-	const versus = useBuildVs(slug, role, vs);
+	const soloqRole = mode === "soloq" ? role : null;
+	const analysis = useBuildAnalysis(slug, soloqRole, vs ? "emerald" : rank);
+	const matchups = useBuildMatchups(slug, soloqRole);
+	const partners = useBuildPartners(slug, soloqRole);
+	const versus = useBuildVs(slug, soloqRole, vs);
+	const isAram = mode === "aram" && role !== null;
+	const aram = useBuildAram(slug, isAram);
 
-	const stats = analysis.data?.roles.find((r) => r.role === role);
+	const stats = isAram ? aram.data?.stats : analysis.data?.roles.find((r) => r.role === role);
 	const usualCores = matchups.data?.cores.length ? matchups.data.cores : matchups.isPending ? undefined : analysis.data?.build.cores;
+	const shown = isAram ? aram : analysis;
+	const patch = shown.data?.patch;
 	const { best, worst } = bestAndWorst(matchups.data?.rated ?? []);
 	const rated = matchups.data?.rated.length ?? 0;
 	const ratedNote = rated === COMMON_OPPONENTS ? "of the 10 most common" : `of ${rated} common opponents`;
 
 	const go = (next: Partial<BuildState>, how: "pushState" | "replaceState" = "replaceState") => {
-		if (role) window.history[how](null, "", buildHref(slug, { role, rank, vs, ...next }));
+		if (role) window.history[how](null, "", buildHref(slug, { role, rank, vs, mode: mode ?? undefined, ...next }));
 	};
 	// Opening a matchup is a step Back undoes; role and rank are only settings
 	const openMatchup = (opponent: string | null) => {
@@ -78,11 +85,11 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 				{ label: "solo kills", value: versus.data.soloKills ?? "Even" },
 			];
 		}
-		if (!stats) return analysis.data || analysis.isError || tiers.isError || (list && !role) ? [] : null;
+		if (!stats) return shown.data || shown.isError || tiers.isError || (list && !role) ? [] : null;
 		return [
 			{ label: "win rate", value: `${stats.winRate}%` },
 			{ label: "pick", value: `${stats.pickRate}%` },
-			{ label: "ban", value: `${stats.banRate}%` },
+			...("banRate" in stats ? [{ label: "ban", value: `${stats.banRate}%` }] : []),
 			{ label: "KDA", value: stats.kda.toFixed(2) },
 		];
 	}
@@ -97,6 +104,11 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 		if (list && !role) return <Message title="Not enough ranked games this patch" />;
 		const failed = <Message title="Builds are unavailable right now" description={UNAVAILABLE} />;
 		if (queryFailed(tiers)) return failed;
+		if (isAram) {
+			if (queryFailed(aram)) return failed;
+			if (!aram.data) return <BuildPanelsSkeleton />;
+			return <BuildPanels key="aram" championId={id} build={aram.data.build} cores={aram.data.build.cores} aside={<AugmentsPanel augments={aram.data.augments} />} />;
+		}
 		if (vs) {
 			if (versus.error instanceof HttpError && versus.error.status === 404) return <Message title={`No games against ${vs} yet`} />;
 			if (queryFailed(versus)) return failed;
@@ -154,7 +166,7 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 							{name} <span className="font-medium text-foreground/60">vs</span> {vs}
 						</>
 					) : (
-						`${name} build`
+						`${name} ${isAram ? "ARAM build" : "build"}`
 					)
 				}
 				nickname={title}
@@ -163,24 +175,25 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 						championId={id}
 						className="text-foreground/75"
 						parts={[
-							analysis.data?.patch && `Patch ${analysis.data.patch}`,
-							vs ? versus.data && `${count(versus.data.play)} games in this matchup` : stats && `${count(stats.play)} ranked games`,
+							patch && `Patch ${patch}`,
+							vs ? versus.data && `${count(versus.data.play)} games in this matchup` : stats && `${count(stats.play)} ${isAram ? "ARAM" : "ranked"} games`,
 						]}
-						fetchedAt={(vs ? versus.data : analysis.data)?.fetchedAt}
+						fetchedAt={(vs ? versus : shown).data?.fetchedAt}
 					/>
 				}
 				stats={heroStats()}
 			/>
 			<div className="relative z-20 border-b bg-background/90 backdrop-blur-sm sm:sticky sm:top-14">
 				<div className="mx-auto flex min-h-15 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
-					<RoleSwitch value={role} onChange={(next) => go({ role: next, vs: null })} shares={Object.fromEntries(lanes.map((l) => [l.role, l.roleShare]))} className={BARE} />
-					{!vs && <RankSwitch value={rank} onChange={(next) => go({ rank: next })} className={BARE} />}
-					<VsSearch champion={name} opponents={list && role ? list[role].filter((c) => c.name !== name) : undefined} value={vs} onChange={openMatchup} championIds={championIds} version={version} />
+					<ModeSwitch value={mode ?? "soloq"} onChange={(next) => go({ mode: next, vs: null })} className={BARE} />
+					{!isAram && <RoleSwitch value={role} onChange={(next) => go({ role: next, vs: null })} shares={Object.fromEntries(lanes.map((l) => [l.role, l.roleShare]))} className={BARE} />}
+					{!isAram && !vs && <RankSwitch value={rank} onChange={(next) => go({ rank: next })} className={BARE} />}
+					{!isAram && <VsSearch champion={name} opponents={list && role ? list[role].filter((c) => c.name !== name) : undefined} value={vs} onChange={openMatchup} championIds={championIds} version={version} />}
 				</div>
 			</div>
 			<div className="mx-auto max-w-6xl space-y-4 px-4 pt-5 pb-12">
 				{panels()}
-				{role && (
+				{soloqRole && (
 					<div className="grid gap-4 lg:grid-cols-3">
 						<ChampionListPanel title="Best matchups" rows={matchups.data && best} {...matchupPanel} />
 						<ChampionListPanel title="Hardest matchups" rows={matchups.data && worst} {...matchupPanel} />
@@ -195,7 +208,7 @@ export function ChampionBuildPage({ id, name, title, version }: { id: string; na
 						/>
 					</div>
 				)}
-				{(role || !list) && (
+				{(soloqRole || !list) && (
 					<div className="pt-3">
 						<ChampionPlayers slug={slug} championName={name} />
 					</div>

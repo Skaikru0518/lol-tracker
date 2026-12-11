@@ -7,6 +7,7 @@ import { type Role } from "@/lib/performance/roles";
 import { HttpError } from "@/lib/shared/http-error";
 import {
 	buildAnalysisResponseSchema,
+	buildAramResponseSchema,
 	buildMatchupsResponseSchema,
 	buildPartnersResponseSchema,
 	type BuildRank,
@@ -41,6 +42,10 @@ export function useBuildTiers(rank: BuildRank) {
 
 export function useBuildAnalysis(slug: string, role: Role | null, rank: BuildRank) {
 	return useBuildsApi(`/${slug}`, { ...roleQuery(role), rank }, buildAnalysisResponseSchema, role !== null);
+}
+
+export function useBuildAram(slug: string, enabled: boolean) {
+	return useBuildsApi(`/${slug}/aram`, {}, buildAramResponseSchema, enabled);
 }
 
 export function useBuildMatchups(slug: string, role: Role | null) {

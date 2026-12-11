@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Build, type Guide } from "@/lib/validators/builds";
 import { bestAndWorst, bestPartners, rateOpponents, sumCores, winRate } from "./matchups";
 
-const build: Build = { runes: null, spells: null, skillMax: null, skills: null, start: null, boots: null, cores: [], late: [] };
+const build: Build = { runes: null, spells: null, skillMax: null, skills: null, start: null, boots: null, cores: [], fourth: [], late: [] };
 const guide = (play: number, win: number, cores: [number[], number, number][] = []): Guide => ({
 	build: { ...build, cores: cores.map(([ids, p, w]) => ({ ids, play: p, win: w, pickRate: 0 })) },
 	play,

@@ -33,6 +33,12 @@ describe("readBuildState", () => {
 		expect(read("rank=master").rank).toBe("master");
 	});
 
+	it("opens SoloQ unless the URL asks for ARAM, which has no opponents", () => {
+		expect(read("").mode).toBe("soloq");
+		expect(read("mode=urf").mode).toBe("soloq");
+		expect(read("mode=aram&vs=velkoz")).toMatchObject({ mode: "aram", vs: null });
+	});
+
 	it("reads an opponent only from the role's list, never the champion itself", () => {
 		expect(read("vs=velkoz").vs).toBe("Vel'Koz");
 		expect(read("vs=karma").vs).toBeNull();
@@ -45,6 +51,8 @@ describe("buildHref", () => {
 	it("leaves out Emerald+ and an empty opponent", () => {
 		expect(buildHref("karma", { role: "UTILITY", rank: "emerald" })).toBe("/builds/karma?role=support");
 		expect(buildHref("karma", { role: "UTILITY", rank: "master", vs: "Vel'Koz" })).toBe("/builds/karma?role=support&rank=master&vs=velkoz");
+		expect(buildHref("karma", { role: "UTILITY", rank: "emerald", mode: "soloq" })).toBe("/builds/karma?role=support");
+		expect(buildHref("karma", { role: "UTILITY", rank: "emerald", mode: "aram" })).toBe("/builds/karma?role=support&mode=aram");
 		expect(buildHref(null, { role: "TOP", rank: "master" })).toBe("/builds?role=top&rank=master");
 	});
 });

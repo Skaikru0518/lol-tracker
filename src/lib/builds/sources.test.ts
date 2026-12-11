@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type CacheRow, createCache } from "./cache";
 import { OpggError } from "./opgg-client";
 import { parseOpggText } from "./opgg-text";
-import { createSources, toAnalysis, toGuide, toPartners, toPlayers, toTierList } from "./sources";
+import { createSources, toAnalysis, toAram, toAugments, toGuide, toPartners, toPlayers, toTierList } from "./sources";
 
 const fixture = (name: string) => parseOpggText(readFileSync(new URL(`./__fixtures__/${name}`, import.meta.url), "utf8"));
 
@@ -21,7 +21,7 @@ describe("toAnalysis", () => {
 
 	it("leaves out what OP.GG has no games for", () => {
 		const { build, patch, roles } = toAnalysis(fixture("analysis-empty.txt"));
-		expect(build).toEqual({ runes: null, spells: null, skillMax: null, skills: null, start: null, boots: null, cores: [], late: [] });
+		expect(build).toEqual({ runes: null, spells: null, skillMax: null, skills: null, start: null, boots: null, cores: [], fourth: [], late: [] });
 		expect(patch).toBeNull();
 		expect(roles).toHaveLength(1);
 	});
@@ -44,6 +44,29 @@ describe("toGuide", () => {
 		const raw = fixture("guide.json") as { data: object };
 		const guide = toGuide({ data: { ...raw.data, opponent_champion_tip: "", lane_advantage_champion: "EVEN", lane_solo_kill_advantage_champion: null } });
 		expect([guide.tip, guide.laneEdge, guide.soloKills]).toEqual([null, null, null]);
+	});
+});
+
+describe("ARAM", () => {
+	it("reads the one build of all ranks, with the fourth items", () => {
+		const { build, patch, stats } = toAram(fixture("aram.txt"));
+		expect(patch).toBe("16.24");
+		expect(stats).toEqual({ play: 410, winRate: 45, pickRate: 8, kda: 4.41, tier: 5, rank: 168 });
+		expect(build.cores).toHaveLength(1);
+		expect(build.fourth.map((o) => [o.ids[0], o.play])).toEqual([[4645, 44], [3089, 43], [3165, 28]]);
+	});
+
+	it("refuses an answer without a build: every champion is played in ARAM", () => {
+		expect(() => toAram({ data: { summary: { average_stats: null } } })).toThrow(OpggError);
+	});
+
+	it("keeps the augments with enough games, in OP.GG's order, as plain text", () => {
+		const augments = toAugments(fixture("augments.txt"));
+		expect(augments).toHaveLength(39);
+		expect(augments.slice(0, 3).map((a) => a.name)).toEqual(["Take'em Down Down Down", "Upgrade Sword of Blossoming Dawn", "Marksmage"]);
+		expect(augments[2].description).toBe("Your Attacks deal additional physical damage equal to 75% Ability Power.");
+		expect(augments.find((a) => a.name === "Glass Cannon")?.description).toContain("Deal an extra X damage as true damage");
+		expect(augments.some((a) => /[<>?]/.test(a.description))).toBe(false);
 	});
 });
 
