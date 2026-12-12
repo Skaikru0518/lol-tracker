@@ -13,13 +13,17 @@ import { DEFAULT_PLATFORM, type Platform } from "@/lib/game/platforms";
 import { parseRiotId, toSummonerSlug } from "@/lib/game/riot-id";
 import { locateSummoner } from "@/lib/summoner/search/locate-client";
 import { useSummonerSuggestions } from "@/hooks/useSummonerSuggestions";
+import { useChampionIds } from "@/hooks/useChampions";
+import { championSlug } from "@/lib/builds/champions";
+import { searchChampions } from "@/lib/builds/search";
+import { SHOW_BUILDS } from "@/lib/shared/features";
 import { PlatformPicker } from "./platform-picker";
 import { SearchSuggestions } from "./search-suggestions";
 
 // Over the hero splash the fields need their own blurred backdrop to stay readable
 const HERO_SURFACE = "bg-background/75 backdrop-blur-md border-primary/30 shadow-xl";
 
-/** Riot ID search box with a server picker and as-you-type suggestions; the picked server is tried first. */
+/** Riot ID and champion search box with a server picker and as-you-type suggestions; the picked server is tried first. */
 export default function SummonerSearch({
 	compact,
 	autoFocus,
@@ -35,6 +39,14 @@ export default function SummonerSearch({
 	const router = useRouter();
 	const [focused, setFocused] = useState(false);
 	const { results, pending, stale, isError, terms } = useSummonerSuggestions(input);
+	const championIds = useChampionIds();
+	const champions = SHOW_BUILDS ? searchChampions([...championIds.keys()], input).map((name) => ({ name, id: championIds.get(name)! })) : [];
+
+	function openBuild(name: string) {
+		setFocused(false);
+		setInput("");
+		router.push(`/builds/${championSlug(name)}`);
+	}
 
 	async function go(gameName: string, tagLine: string, hint: Platform = platform) {
 		setFocused(false);
@@ -55,6 +67,10 @@ export default function SummonerSearch({
 		e.preventDefault();
 
 		const riotId = parseRiotId(input);
+		if (!riotId && champions[0]) {
+			openBuild(champions[0].name);
+			return;
+		}
 		if (!riotId) {
 			toast.error("Use format: GameName#TAG");
 			return;
@@ -78,7 +94,7 @@ export default function SummonerSearch({
 							setInput(e.target.value);
 							setFocused(true);
 						}}
-						placeholder="GameName#TAG"
+						placeholder={SHOW_BUILDS ? "GameName#TAG or champion" : "GameName#TAG"}
 						autoFocus={autoFocus}
 						onFocus={() => setFocused(true)}
 						onBlur={() => setFocused(false)}
@@ -97,6 +113,8 @@ export default function SummonerSearch({
 							pending={pending}
 							stale={stale}
 							isError={isError}
+							champions={champions}
+							onPickChampion={openBuild}
 							onPick={(gameName, tagLine, picked) => void go(gameName, tagLine, picked ?? platform)}
 						/>
 					</div>

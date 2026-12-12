@@ -3,7 +3,7 @@
 import { Loader2, Search } from "lucide-react";
 import { useDDragonVersion } from "@/hooks/useDDragonVersion";
 import { recentSearchRank } from "@/lib/home/format";
-import { getSummonerIcon, RANK_COLORS } from "@/lib/game/icon-helpers";
+import { getChampionIcon, getSummonerIcon, RANK_COLORS } from "@/lib/game/icon-helpers";
 import { lookupCandidate } from "@/lib/summoner/search/search-query";
 import { suggestionStatus } from "@/lib/summoner/search/search-results";
 import { cn } from "@/lib/utils";
@@ -11,13 +11,17 @@ import { MarqueeText } from "@/components/widget/widget-motion";
 import { PLATFORMS, type Platform } from "@/lib/game/platforms";
 import { type RecentSearch } from "@/lib/validators/recent-searches";
 
-/** Dropdown of stored summoners matching the typed text, a "Searching…" row while waiting, and a Riot lookup row for an unknown full Riot ID. */
+const HEADING = "px-3 pt-1.5 pb-0.5 text-3xs font-semibold uppercase tracking-wide text-muted-foreground";
+
+/** Dropdown of champions and stored summoners matching the typed text, a "Searching…" row while waiting, and a Riot lookup row for an unknown full Riot ID. */
 export function SearchSuggestions({
 	input,
 	results,
 	pending,
 	stale,
 	isError,
+	champions,
+	onPickChampion,
 	onPick,
 }: {
 	input: string;
@@ -25,6 +29,8 @@ export function SearchSuggestions({
 	pending: boolean;
 	stale: boolean;
 	isError: boolean;
+	champions: { name: string; id: string }[];
+	onPickChampion: (name: string) => void;
 	onPick: (gameName: string, tagLine: string, platform?: Platform) => void;
 }) {
 	const { data: version } = useDDragonVersion();
@@ -33,6 +39,21 @@ export function SearchSuggestions({
 
 	return (
 		<ul className="max-h-80 overflow-y-auto py-1" onMouseDown={(e) => e.preventDefault()}>
+			{champions.length > 0 && (
+				<>
+					<li className={HEADING}>Champions</li>
+					{champions.map((c) => (
+						<li key={c.id}>
+							<button type="button" onClick={() => onPickChampion(c.name)} className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left transition-colors hover:bg-accent/50">
+								{version ? <img src={getChampionIcon(version, c.id)} alt="" width={24} height={24} className="size-6 rounded" /> : <span className="size-6 rounded bg-muted" />}
+								<span className="flex-1 text-sm text-foreground">{c.name}</span>
+								<span className="text-xs text-muted-foreground">Builds</span>
+							</button>
+						</li>
+					))}
+					<li className={HEADING}>Summoners</li>
+				</>
+			)}
 			{pending && (
 				<li className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground">
 					<Loader2 className="size-3.5 animate-spin" />

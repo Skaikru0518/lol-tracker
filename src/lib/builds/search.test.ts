@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { type TierEntry, type TierList } from "@/lib/validators/builds";
-import { matchesName, rolesMatching, searchOpponents } from "./search";
+import { matchesName, rolesMatching, searchChampions, searchOpponents } from "./search";
 
 const opponents = [["Leona", 9], ["Vel'Koz", 30], ["Lulu", 20], ["Lux", 15], ["Nautilus", 40], ["Thresh", 50], ["Bard", 5]].map(([name, play]) => ({ name: String(name), play: Number(play) }));
+
+describe("searchChampions", () => {
+	const names = ["Karthus", "Karma", "Kai'Sa", "Kalista", "Kayle", "Akali", "Dr. Mundo", "Nunu & Willump"];
+
+	it("puts names starting with the query first, then names containing it, three at most", () => {
+		expect(searchChampions(names, "ka")).toEqual(["Kai'Sa", "Kalista", "Karma"]);
+		expect(searchChampions(names, "kal")).toEqual(["Kalista", "Akali"]);
+	});
+
+	it("ignores case, spaces and punctuation", () => {
+		expect(searchChampions(names, "KAIS")).toEqual(["Kai'Sa"]);
+		expect(searchChampions(names, "dr mun")).toEqual(["Dr. Mundo"]);
+	});
+
+	it("finds nothing for a blank query or a Riot ID", () => {
+		expect(searchChampions(names, " ")).toEqual([]);
+		expect(searchChampions(names, "Karma#EUNE")).toEqual([]);
+	});
+});
 
 describe("searchOpponents", () => {
 	it("shows the five most played first and counts the rest", () => {
