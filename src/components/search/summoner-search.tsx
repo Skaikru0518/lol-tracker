@@ -42,7 +42,8 @@ export default function SummonerSearch({
 	const [focused, setFocused] = useState(false);
 	const { results, pending, stale, isError, terms } = useSummonerSuggestions(input);
 	const championIds = useChampionIds();
-	const champions = SHOW_BUILDS ? searchChampions([...championIds.keys()], input).map((name) => ({ name, id: championIds.get(name)! })) : [];
+	// Only once the dropdown opens, so Enter never jumps to a build the user did not see
+	const champions = SHOW_BUILDS && terms ? searchChampions([...championIds.keys()], input).map((name) => ({ name, id: championIds.get(name)! })) : [];
 
 	const lookup = pending ? null : lookupCandidate(input, results);
 	// The dropdown's rows in order, as what picking each one does
@@ -52,7 +53,9 @@ export default function SummonerSearch({
 		...(lookup ? [() => void go(lookup.gameName, lookup.tagLine)] : []),
 	];
 	const [picked, setPicked] = useState(-1);
-	const active = focused && terms && picked < options.length ? picked : -1;
+	// Stale rows can't be clicked, so they can't be picked by key either
+	const staleRow = stale && picked >= champions.length && picked < champions.length + results.length;
+	const active = focused && terms && picked < options.length && !staleRow ? picked : -1;
 	const listId = useId();
 
 	function handleKeyDown(e: React.KeyboardEvent) {
