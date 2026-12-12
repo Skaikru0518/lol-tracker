@@ -87,7 +87,6 @@ OP.GG's tier 1 with a role rank of 3 or better is **S+**; the rest of tier 1 is 
 
 - Short hero (splash behind it, like the leaderboard): title "Builds", "Pick a champion, or start from the tier list · updated 5h ago · Data from OP.GG" (the list carries no patch number); role switch, rank switch, "Find a champion".
 - One row per tier: the coloured tier badge, then champion tiles (portrait, name, win rate), ordered by OP.GG rank, aligned to the top. A tile links to `/builds/<champion>?role=…`, keeping the rank.
-- Tiles show `▲8` / `▼14` when the champion moved at least 5 places in its role since the last patch (Emerald+ only: the owner has seen this in the mockup but had not asked for it).
 - The search filters tiles in every tier by name as you type; when the champion is not in the current role it offers the roles it is in.
 - **Emerald+** comes from the one-call list. **Master+** is built nightly: one analysis call per champion, two at a time, about 90 seconds, started by the existing 23:45 cron (after its response, like the ladder names) or by `/api/cron/builds` for the first fill. Role entries under 50 games are left out. If more than a fifth of the calls fail, yesterday's list stays. Before the first run the Master+ tab says "The Master+ list is being prepared. Check back later."
 - Opens on **Top** and Emerald+; `?role=` and `?rank=master` change that, so a list can be shared.

@@ -24,7 +24,7 @@ describe("searchOpponents", () => {
 
 describe("rolesMatching", () => {
 	it("finds where else a searched champion is played", () => {
-		const entry = (name: string): TierEntry => ({ name, play: 200, winRate: 50, roleShare: 50, tier: 3, rank: 9, moved: null });
+		const entry = (name: string): TierEntry => ({ name, play: 200, winRate: 50, roleShare: 50, tier: 3, rank: 9 });
 		const list: TierList = { TOP: [], JUNGLE: [], MIDDLE: [entry("Karma")], BOTTOM: [], UTILITY: [entry("Karma"), entry("Karthus")] };
 		expect(rolesMatching(list, "karm")).toEqual(["MIDDLE", "UTILITY"]);
 		expect(rolesMatching(list, "")).toEqual([]);

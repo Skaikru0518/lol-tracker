@@ -86,13 +86,6 @@ export function BuildsPage() {
 					/>
 				) : (
 					<div key={`${role}-${rank}`} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200">
-						{/* Only the Emerald+ list knows the last patch's ranks */}
-						{rank === "emerald" && (
-							<p className="pt-3 text-right text-xs text-muted-foreground">
-								<span className="font-semibold text-win">▲</span>
-								<span className="font-semibold text-loss">▼</span> places moved since the last patch
-							</p>
-						)}
 						{GRADES.map((grade) => {
 							const inTier = entries.filter((c) => tierGrade(c.tier, c.rank) === grade);
 							// The Master+ numbers come rounded to whole percents

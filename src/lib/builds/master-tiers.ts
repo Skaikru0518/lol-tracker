@@ -19,7 +19,7 @@ export async function collectMasterTiers(names: string[], load: (name: string) =
 		for (let name; failed <= maxFailed && (name = queue.shift()); ) {
 			try {
 				for (const { role, play, winRate, roleShare, tier, rank } of await load(name)) {
-					if (play >= MIN_GAMES) list[role].push({ name, play, winRate, roleShare, tier, rank, moved: null });
+					if (play >= MIN_GAMES) list[role].push({ name, play, winRate, roleShare, tier, rank });
 				}
 			} catch {
 				failed++;

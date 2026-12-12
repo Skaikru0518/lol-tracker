@@ -18,7 +18,7 @@ describe("collectMasterTiers", () => {
 		});
 		expect(peak).toBe(2);
 		expect(list?.TOP.map((c) => c.name)).toEqual(["B", "A"]);
-		expect(list?.TOP[0]).toEqual({ name: "B", play: 50, winRate: 51, roleShare: 60, tier: 2, rank: 1, moved: null });
+		expect(list?.TOP[0]).toEqual({ name: "B", play: 50, winRate: 51, roleShare: 60, tier: 2, rank: 1 });
 		expect(list?.JUNGLE.map((c) => c.name)).toEqual(["D"]);
 		expect(list?.UTILITY).toHaveLength(1);
 	});

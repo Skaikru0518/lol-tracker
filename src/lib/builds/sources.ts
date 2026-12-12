@@ -202,7 +202,6 @@ const rawTierEntry = z.object({
 	role_rate: z.number(),
 	tier: z.number(),
 	rank: z.number(),
-	rank_prev_patch: z.number().nullish(),
 });
 const rawTiers = z.object({ data: z.object({ positions: z.record(z.string(), z.array(rawTierEntry)) }) });
 
@@ -219,7 +218,6 @@ export function toTierList(raw: unknown): TierList {
 				roleShare: percent(c.role_rate),
 				tier: c.tier,
 				rank: c.rank,
-				moved: c.rank_prev_patch ? c.rank_prev_patch - c.rank : null,
 			})),
 		]),
 	) as TierList;
@@ -299,7 +297,7 @@ export function createSources(call: typeof callOpgg, cache: ReturnType<typeof cr
 			toTierList(
 				await call("lol_list_lane_meta_champions", {
 					position: "all",
-					desired_output_fields: Object.values(OPGG_POSITION).map((p) => `data.positions.${p}[].{champion,play,win,role_rate,tier,rank,rank_prev_patch}`),
+					desired_output_fields: Object.values(OPGG_POSITION).map((p) => `data.positions.${p}[].{champion,play,win,role_rate,tier,rank}`),
 				}),
 			),
 		);

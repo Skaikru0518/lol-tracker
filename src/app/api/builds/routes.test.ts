@@ -15,7 +15,7 @@ import { GET as analysis } from "./[champion]/route";
 import { GET as vs } from "./[champion]/vs/route";
 import { GET as aram } from "./[champion]/aram/route";
 
-const entry = (name: string) => ({ name, play: 200, winRate: 50, roleShare: 50, tier: 3, rank: 9, moved: null });
+const entry = (name: string) => ({ name, play: 200, winRate: 50, roleShare: 50, tier: 3, rank: 9 });
 const list = { TOP: [], JUNGLE: [], MIDDLE: [], BOTTOM: [], UTILITY: [entry("Karma"), entry("Leona")] };
 const get = (path: string) => new NextRequest(`http://x${path}`);
 // What Next passes to a route without dynamic segments
