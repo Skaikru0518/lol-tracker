@@ -8,7 +8,7 @@ const tally = z.object({ play: z.number(), win: z.number() });
 const picked = tally.extend({ pickRate: z.number() });
 const option = picked.extend({ ids: z.array(z.number()) });
 
-export const buildSchema = z.object({
+const buildSchema = z.object({
 	runes: picked
 		.extend({ primary: z.number(), primaryIds: z.array(z.number()), secondary: z.number(), secondaryIds: z.array(z.number()), shards: z.array(z.number()) })
 		.nullable(),

@@ -1,6 +1,6 @@
 import { type BuildOption, type Guide, type NamedTally, type Tally } from "@/lib/validators/builds";
 
-export const winShare = ({ play, win }: Tally) => (play > 0 ? win / play : 0);
+const winShare = ({ play, win }: Tally) => (play > 0 ? win / play : 0);
 
 /** Win rate in percent with one decimal; null without games. */
 export function winRate(tally: Tally): number | null {

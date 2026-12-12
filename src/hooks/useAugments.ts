@@ -5,7 +5,7 @@ import { GAME_DATA, iconUrl } from "./usePerks";
 
 const rawAugments = z.array(z.object({ id: z.number(), rarity: z.string(), augmentSmallIconPath: z.string() }));
 
-export interface AugmentInfo {
+interface AugmentInfo {
 	rarity: string;
 	icon: string;
 }
