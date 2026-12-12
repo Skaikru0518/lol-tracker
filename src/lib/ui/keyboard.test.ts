@@ -1,24 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { isTypingTarget } from "./keyboard";
+import { stepActive } from "./keyboard";
 
-describe("isTypingTarget", () => {
-	it.each(["INPUT", "TEXTAREA", "SELECT", "input"])(
-		"is true for %s elements",
-		(tagName) => {
-			expect(isTypingTarget({ tagName })).toBe(true);
-		},
-	);
-
-	it("is true for contenteditable elements", () => {
-		expect(isTypingTarget({ tagName: "DIV", isContentEditable: true })).toBe(true);
+describe("stepActive", () => {
+	it("moves down and up through the list and wraps at both ends", () => {
+		expect(stepActive(-1, 3, 1)).toBe(0);
+		expect(stepActive(2, 3, 1)).toBe(0);
+		expect(stepActive(-1, 3, -1)).toBe(2);
+		expect(stepActive(0, 3, -1)).toBe(2);
 	});
 
-	it("is false for regular elements", () => {
-		expect(isTypingTarget({ tagName: "BUTTON" })).toBe(false);
-		expect(isTypingTarget({ tagName: "BODY", isContentEditable: false })).toBe(false);
-	});
-
-	it("is false for a missing target", () => {
-		expect(isTypingTarget(null)).toBe(false);
+	it("selects nothing in an empty list", () => {
+		expect(stepActive(1, 0, 1)).toBe(-1);
 	});
 });

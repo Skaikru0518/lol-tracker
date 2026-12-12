@@ -1,10 +1,10 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Loader2, Search } from "lucide-react";
 import { useDDragonVersion } from "@/hooks/useDDragonVersion";
 import { recentSearchRank } from "@/lib/home/format";
 import { getChampionIcon, getSummonerIcon, RANK_COLORS } from "@/lib/game/icon-helpers";
-import { lookupCandidate } from "@/lib/summoner/search/search-query";
 import { suggestionStatus } from "@/lib/summoner/search/search-results";
 import { cn } from "@/lib/utils";
 import { MarqueeText } from "@/components/widget/widget-motion";
@@ -13,9 +13,14 @@ import { type RecentSearch } from "@/lib/validators/recent-searches";
 
 const HEADING = "px-3 pt-1.5 pb-0.5 text-3xs font-semibold uppercase tracking-wide text-muted-foreground";
 
-/** Dropdown of champions and stored summoners matching the typed text, a "Searching…" row while waiting, and a Riot lookup row for an unknown full Riot ID. */
+/** Id of a dropdown row, for the input's `aria-activedescendant`. */
+export const optionId = (listId: string, index: number) => `${listId}-${index}`;
+
+/** Dropdown of champions and stored summoners matching the typed text, a "Searching…" row while waiting, and a Riot lookup row for an unknown full Riot ID. Rows are counted champions first, then summoners, then the lookup. */
 export function SearchSuggestions({
-	input,
+	listId,
+	active,
+	lookup,
 	results,
 	pending,
 	stale,
@@ -24,7 +29,9 @@ export function SearchSuggestions({
 	onPickChampion,
 	onPick,
 }: {
-	input: string;
+	listId: string;
+	active: number;
+	lookup: { gameName: string; tagLine: string } | null;
 	results: RecentSearch[];
 	pending: boolean;
 	stale: boolean;
@@ -34,24 +41,34 @@ export function SearchSuggestions({
 	onPick: (gameName: string, tagLine: string, platform?: Platform) => void;
 }) {
 	const { data: version } = useDDragonVersion();
-	const lookup = pending ? null : lookupCandidate(input, results);
 	const status = suggestionStatus({ pending, isError, resultCount: results.length, hasLookup: !!lookup });
 
+	const list = useRef<HTMLUListElement>(null);
+	useEffect(() => {
+		list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+	}, [active]);
+	const option = (index: number) => ({ id: optionId(listId, index), role: "option", "aria-selected": active === index });
+	const row = (index: number) => cn("flex w-full items-center gap-2.5 px-3 py-1.5 text-left transition-colors hover:bg-accent/50", active === index && "bg-accent/50");
+
 	return (
-		<ul className="max-h-80 overflow-y-auto py-1" onMouseDown={(e) => e.preventDefault()}>
+		<ul ref={list} id={listId} role="listbox" className="max-h-80 overflow-y-auto py-1" onMouseDown={(e) => e.preventDefault()}>
 			{champions.length > 0 && (
 				<>
-					<li className={HEADING}>Champions</li>
-					{champions.map((c) => (
-						<li key={c.id}>
-							<button type="button" onClick={() => onPickChampion(c.name)} className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left transition-colors hover:bg-accent/50">
+					<li role="presentation" className={HEADING}>
+						Champions
+					</li>
+					{champions.map((c, i) => (
+						<li key={c.id} {...option(i)}>
+							<button type="button" tabIndex={-1} onClick={() => onPickChampion(c.name)} className={row(i)}>
 								{version ? <img src={getChampionIcon(version, c.id)} alt="" width={24} height={24} className="size-6 rounded" /> : <span className="size-6 rounded bg-muted" />}
 								<span className="flex-1 text-sm text-foreground">{c.name}</span>
 								<span className="text-xs text-muted-foreground">Builds</span>
 							</button>
 						</li>
 					))}
-					<li className={HEADING}>Summoners</li>
+					<li role="presentation" className={HEADING}>
+						Summoners
+					</li>
 				</>
 			)}
 			{pending && (
@@ -60,13 +77,9 @@ export function SearchSuggestions({
 					Searching…
 				</li>
 			)}
-			{results.map((r) => (
-				<li key={r.puuid} className={cn(stale && "pointer-events-none opacity-60")}>
-					<button
-						type="button"
-						onClick={() => onPick(r.gameName, r.tagLine, r.platform)}
-						className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left transition-colors hover:bg-accent/50"
-					>
+			{results.map((r, i) => (
+				<li key={r.puuid} {...option(champions.length + i)} className={cn(stale && "pointer-events-none opacity-60")}>
+					<button type="button" tabIndex={-1} onClick={() => onPick(r.gameName, r.tagLine, r.platform)} className={row(champions.length + i)}>
 						{version && r.profileIconId !== null ? (
 							<img src={getSummonerIcon(version, r.profileIconId)} alt="" width={24} height={24} className="size-6 rounded" />
 						) : (
@@ -87,12 +100,8 @@ export function SearchSuggestions({
 				</li>
 			))}
 			{lookup && (
-				<li>
-					<button
-						type="button"
-						onClick={() => onPick(lookup.gameName, lookup.tagLine)}
-						className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm text-primary transition-colors hover:bg-accent/50"
-					>
+				<li {...option(champions.length + results.length)}>
+					<button type="button" tabIndex={-1} onClick={() => onPick(lookup.gameName, lookup.tagLine)} className={cn(row(champions.length + results.length), "text-sm text-primary")}>
 						<Search className="size-4" />
 						Look up {lookup.gameName}#{lookup.tagLine}
 					</button>

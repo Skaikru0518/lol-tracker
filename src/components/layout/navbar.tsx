@@ -8,7 +8,6 @@ import ThemeToggle from "@/components/ui/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 import { SearchSpotlight } from "@/components/layout/search-spotlight";
 import { SHOW_BUILDS } from "@/lib/shared/features";
-import { isTypingTarget } from "@/lib/ui/keyboard";
 import { reconcileOpenedOn } from "@/lib/ui/spotlight";
 
 const LINKS = [...(SHOW_BUILDS ? [{ href: "/builds", label: "Builds", Icon: Hammer }] : []), { href: "/leaderboard", label: "Leaderboard", Icon: Trophy }];
@@ -27,23 +26,12 @@ export default function Navbar() {
 
 	useEffect(() => {
 		function handleKeyDown(event: KeyboardEvent) {
-			if (event.key === "Escape") {
-				closeSpotlight();
-				return;
-			}
-			if (
-				event.key === "/" &&
-				!isHome &&
-				!isTypingTarget(event.target as HTMLElement | null)
-			) {
-				event.preventDefault();
-				openSpotlight();
-			}
+			if (event.key === "Escape") closeSpotlight();
 		}
 
 		document.addEventListener("keydown", handleKeyDown);
 		return () => document.removeEventListener("keydown", handleKeyDown);
-	}, [isHome, openSpotlight, closeSpotlight]);
+	}, [closeSpotlight]);
 
 	useEffect(() => {
 		if (!spotlightOpen) return;
@@ -70,10 +58,7 @@ export default function Navbar() {
 							className="mx-auto flex h-9 w-full min-w-0 max-w-md items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
 						>
 							<Search className="size-3.5 shrink-0" />
-							<span className="truncate">Search summoner...</span>
-							<kbd className="ml-auto hidden rounded border px-1.5 py-0.5 text-3xs sm:inline">
-								/
-							</kbd>
+							<span className="truncate">{SHOW_BUILDS ? "Search summoner or champion..." : "Search summoner..."}</span>
 						</button>
 					)}
 

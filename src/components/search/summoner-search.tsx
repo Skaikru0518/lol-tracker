@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,8 @@ import { addSearchHistory } from "@/lib/home/search-history";
 import { readPlatformPreference, subscribePlatformPreference, writePlatformPreference } from "@/lib/home/platform-preference";
 import { DEFAULT_PLATFORM, type Platform } from "@/lib/game/platforms";
 import { parseRiotId, toSummonerSlug } from "@/lib/game/riot-id";
+import { lookupCandidate } from "@/lib/summoner/search/search-query";
+import { stepActive } from "@/lib/ui/keyboard";
 import { locateSummoner } from "@/lib/summoner/search/locate-client";
 import { useSummonerSuggestions } from "@/hooks/useSummonerSuggestions";
 import { useChampionIds } from "@/hooks/useChampions";
@@ -18,7 +20,7 @@ import { championSlug } from "@/lib/builds/champions";
 import { searchChampions } from "@/lib/builds/search";
 import { SHOW_BUILDS } from "@/lib/shared/features";
 import { PlatformPicker } from "./platform-picker";
-import { SearchSuggestions } from "./search-suggestions";
+import { optionId, SearchSuggestions } from "./search-suggestions";
 
 // Over the hero splash the fields need their own blurred backdrop to stay readable
 const HERO_SURFACE = "bg-background/75 backdrop-blur-md border-primary/30 shadow-xl";
@@ -41,6 +43,29 @@ export default function SummonerSearch({
 	const { results, pending, stale, isError, terms } = useSummonerSuggestions(input);
 	const championIds = useChampionIds();
 	const champions = SHOW_BUILDS ? searchChampions([...championIds.keys()], input).map((name) => ({ name, id: championIds.get(name)! })) : [];
+
+	const lookup = pending ? null : lookupCandidate(input, results);
+	// The dropdown's rows in order, as what picking each one does
+	const options = [
+		...champions.map((c) => () => openBuild(c.name)),
+		...results.map((r) => () => void go(r.gameName, r.tagLine, r.platform)),
+		...(lookup ? [() => void go(lookup.gameName, lookup.tagLine)] : []),
+	];
+	const [picked, setPicked] = useState(-1);
+	const active = focused && terms && picked < options.length ? picked : -1;
+	const listId = useId();
+
+	function handleKeyDown(e: React.KeyboardEvent) {
+		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+			e.preventDefault();
+			setFocused(true);
+			setPicked(stepActive(active, options.length, e.key === "ArrowDown" ? 1 : -1));
+		} else if (e.key === "Escape" && focused && terms) {
+			// Closes only the dropdown; the spotlight closes on the next Escape. React listens on the document too, so stopPropagation is not enough
+			e.nativeEvent.stopImmediatePropagation();
+			setFocused(false);
+		}
+	}
 
 	function openBuild(name: string) {
 		setFocused(false);
@@ -65,6 +90,10 @@ export default function SummonerSearch({
 
 	function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
+		if (active >= 0) {
+			options[active]();
+			return;
+		}
 
 		const riotId = parseRiotId(input);
 		if (!riotId && champions[0]) {
@@ -93,10 +122,17 @@ export default function SummonerSearch({
 						onChange={(e) => {
 							setInput(e.target.value);
 							setFocused(true);
+							setPicked(-1);
 						}}
 						placeholder={SHOW_BUILDS ? "Name#TAG or champion" : "GameName#TAG"}
 						autoFocus={autoFocus}
 						onFocus={() => setFocused(true)}
+						onKeyDown={handleKeyDown}
+						role="combobox"
+						aria-expanded={!!(focused && terms)}
+						aria-controls={listId}
+						aria-activedescendant={active >= 0 ? optionId(listId, active) : undefined}
+						aria-autocomplete="list"
 						onBlur={() => setFocused(false)}
 						className={cn(
 							"text-base border-border hover:border-muted-foreground/50 focus:border-primary/50 transition-colors",
@@ -108,7 +144,9 @@ export default function SummonerSearch({
 				{focused && terms && (
 					<div className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-md border bg-popover text-left shadow-lg">
 						<SearchSuggestions
-							input={input}
+							listId={listId}
+							active={active}
+							lookup={lookup}
 							results={results}
 							pending={pending}
 							stale={stale}

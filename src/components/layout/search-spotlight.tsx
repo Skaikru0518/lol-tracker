@@ -5,7 +5,7 @@ import SummonerSearch from "@/components/search/summoner-search";
 import SearchHistory from "@/components/search/search-history";
 import { Panel } from "@/components/ui/panel";
 
-/** Full-screen search overlay opened from the navbar or the `/` shortcut. */
+/** Full-screen search overlay opened from the navbar. */
 export function SearchSpotlight({
 	open,
 	onClose,
