@@ -6,7 +6,7 @@ const builds: ChangelogEntry["changes"] = [
 	{
 		category: "feature",
 		title: "Champion tier list",
-		description: "The new Builds page ranks every champion by role from S+ to D, at Emerald+ or Master+ with win rates.",
+		description: "The new Builds page ranks every champion by role from S+ to D, at Emerald+ or Master+, with win rates and which champions moved up or down since the last patch.",
 	},
 	{
 		category: "feature",

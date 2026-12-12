@@ -106,10 +106,12 @@ describe("an answer whose field names changed", () => {
 });
 
 describe("lists", () => {
-	it("reads every role's tier list", () => {
+	it("reads every role's tier list with the movement since the last patch", () => {
 		const list = toTierList(fixture("tiers.txt"));
-		expect(list.TOP[0]).toEqual({ name: "Malphite", play: 1997, winRate: 53.1, roleShare: 80, tier: 1, rank: 1 });
+		expect(list.TOP[0]).toEqual({ name: "Malphite", play: 1997, winRate: 53.1, roleShare: 80, tier: 1, rank: 1, moved: 0 });
+		expect(list.TOP.find((c) => c.name === "Poppy")?.moved).toBe(34);
 		expect(list.UTILITY.length).toBeGreaterThan(40);
+		expect(list.TOP.some((c) => c.moved === null)).toBe(true);
 	});
 
 	it("rejects a list with an empty role, so it is never stored for a day", () => {

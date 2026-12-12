@@ -20,7 +20,7 @@ import { type BuildRank } from "@/lib/validators/builds";
 import { RankSwitch } from "./rank-switch";
 import { RoleSwitch } from "./role-switch";
 import { SourceLine } from "./source-line";
-import { TierRow } from "./tier-row";
+import { MoveArrows, TierRow } from "./tier-row";
 
 const UNAVAILABLE = <EmptyState title="Builds are unavailable right now" description="Try again in a few minutes." className="py-16" />;
 
@@ -86,6 +86,14 @@ export function BuildsPage() {
 					/>
 				) : (
 					<div key={`${role}-${rank}`} className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200">
+						{/* Only the Emerald+ list knows the last patch's ranks */}
+						{rank === "emerald" && (
+							<p className="flex items-center justify-end gap-1.5 pt-3 text-xs text-muted-foreground">
+								<MoveArrows up />
+								<MoveArrows up={false} />
+								Moved up or down since the last patch
+							</p>
+						)}
 						{GRADES.map((grade) => {
 							const inTier = entries.filter((c) => tierGrade(c.tier, c.rank) === grade);
 							// The Master+ numbers come rounded to whole percents

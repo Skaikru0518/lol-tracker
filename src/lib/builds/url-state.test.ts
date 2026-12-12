@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type TierEntry, type TierList } from "@/lib/validators/builds";
 import { buildHref, lanesOf, readBuildState } from "./url-state";
 
-const entry = (name: string, play: number): TierEntry => ({ name, play, winRate: 50, roleShare: 50, tier: 3, rank: 9 });
+const entry = (name: string, play: number): TierEntry => ({ name, play, winRate: 50, roleShare: 50, tier: 3, rank: 9, moved: null });
 const list: TierList = {
 	TOP: [entry("Pantheon", 300)],
 	JUNGLE: [],

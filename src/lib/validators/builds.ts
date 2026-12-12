@@ -65,6 +65,7 @@ const tierEntry = z.object({
 	roleShare: z.number(),
 	tier: z.number(),
 	rank: z.number(),
+	moved: z.number().nullable(),
 });
 
 export const tierListSchema = z.record(role, z.array(tierEntry));
