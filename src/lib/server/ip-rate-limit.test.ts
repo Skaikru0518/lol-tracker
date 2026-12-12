@@ -31,6 +31,11 @@ describe("rateLimited", () => {
 		expect(rateLimited(req("5.6.7.8"), "matches")).toBe(false);
 	});
 
+	it("takes a tighter budget for a costly route", () => {
+		for (let i = 0; i < 6; i++) expect(rateLimited(req("1.2.3.4"), "matchups", 6)).toBe(false);
+		expect(rateLimited(req("1.2.3.4"), "matchups", 6)).toBe(true);
+	});
+
 	it("trusts Cloudflare's client IP over a forwarded header the client can set", () => {
 		const viaCloudflare = (spoofed: string) => new Request("https://summon.gg/api/x", { headers: { "cf-connecting-ip": "9.9.9.9", "x-forwarded-for": spoofed } });
 		for (let i = 0; i < 30; i++) expect(rateLimited(viaCloudflare(`10.0.0.${i}`), "matches")).toBe(false);

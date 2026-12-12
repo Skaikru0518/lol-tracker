@@ -4,6 +4,7 @@ import { parseOpggText } from "./opgg-text";
 const ENDPOINT = "https://mcp-api.op.gg/mcp";
 const TIMEOUT_MS = 10_000;
 const MAX_ACTIVE = 4;
+const MAX_WAITING = 24;
 
 export class OpggError extends Error {
 	constructor(message: string, options?: ErrorOptions) {
@@ -17,9 +18,27 @@ const replySchema = z.object({ result: z.object({ content: z.array(z.object({ te
 let active = 0;
 const waiting: (() => void)[] = [];
 
+function takeSlot(): Promise<void> {
+	if (active < MAX_ACTIVE) {
+		active++;
+		return Promise.resolve();
+	}
+	if (waiting.length >= MAX_WAITING) return Promise.reject(new Error("too many calls waiting"));
+	return new Promise((resolve, reject) => {
+		const take = () => {
+			clearTimeout(timer);
+			resolve();
+		};
+		const timer = setTimeout(() => {
+			waiting.splice(waiting.indexOf(take), 1);
+			reject(new Error("waited too long for a slot"));
+		}, TIMEOUT_MS);
+		waiting.push(take);
+	});
+}
+
 async function withSlot<T>(work: () => Promise<T>): Promise<T> {
-	if (active >= MAX_ACTIVE) await new Promise<void>((resolve) => waiting.push(resolve));
-	else active++;
+	await takeSlot();
 	try {
 		return await work();
 	} finally {
@@ -46,7 +65,7 @@ async function request(tool: string, args: Record<string, unknown>): Promise<unk
 	return parseOpggText(result.content[0].text);
 }
 
-/** One OP.GG MCP tool call, parsed; at most four run at once. Every failure is an `OpggError`. */
+/** One OP.GG MCP tool call, parsed; at most four run at once and 24 wait. Every failure is an `OpggError`. */
 export async function callOpgg(tool: string, args: Record<string, unknown>): Promise<unknown> {
 	try {
 		return await withSlot(() => request(tool, args));

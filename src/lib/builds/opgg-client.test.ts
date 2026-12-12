@@ -47,4 +47,18 @@ describe("callOpgg", () => {
 		expect(peak).toBe(4);
 		expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(6);
 	});
+
+	it("refuses at once when too many calls wait, and gives up on a slot after the timeout", async () => {
+		vi.useFakeTimers();
+		const held: (() => void)[] = [];
+		vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => held.push(() => resolve(new Response(answer("{}")))))));
+		const calls = Array.from({ length: 28 }, () => callOpgg("tool", {}).then(() => "ok", (e: Error) => e.message));
+		await expect(callOpgg("tool", {})).rejects.toThrow("too many calls waiting");
+		await vi.advanceTimersByTimeAsync(10_000);
+		const waited = await Promise.all(calls.slice(4));
+		expect(waited.every((m) => m.includes("waited too long"))).toBe(true);
+		held.forEach((release) => release());
+		expect(await Promise.all(calls.slice(0, 4))).toEqual(["ok", "ok", "ok", "ok"]);
+		vi.useRealTimers();
+	});
 });
