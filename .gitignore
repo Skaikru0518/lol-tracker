@@ -40,8 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude
-.claude/
+# claude (the shared agents are kept)
+.claude/*
+!.claude/agents/
 .superpowers/
 
 /src/generated/prisma
