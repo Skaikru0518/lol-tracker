@@ -1,0 +1,599 @@
+{
+	"data": [
+		{
+			"id": "88cfcc62547738bdb48a58bc45c60bc7",
+			"name": {
+				"en_US": "Classical Jhin"
+			},
+			"units": [
+				{
+					"key": "DA_Lucian19",
+					"items": [],
+					"tier": 2,
+					"cell": {
+						"x": 1,
+						"y": 1
+					},
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Nasus19",
+					"items": [],
+					"tier": 2,
+					"cell": {
+						"x": 4,
+						"y": 4
+					},
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Galio19",
+					"items": [],
+					"tier": 2,
+					"cell": {
+						"x": 2,
+						"y": 4
+					},
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_KSante19",
+					"items": [],
+					"tier": 2,
+					"cell": {
+						"x": 3,
+						"y": 4
+					},
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Jhin19",
+					"items": [
+						"DA_Deathblade",
+						"DA_InfinityEdge",
+						"DA_LastWhisper"
+					],
+					"tier": 2,
+					"cell": {
+						"x": 7,
+						"y": 1
+					},
+					"isCore": true,
+					"priority": 1
+				},
+				{
+					"key": "DA_Mel19",
+					"items": [],
+					"tier": 2,
+					"cell": {
+						"x": 5,
+						"y": 1
+					},
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Thresh19",
+					"items": [
+						"DA_Crownguard",
+						"DA_GargoyleStoneplate",
+						"DA_SpiritVisage"
+					],
+					"tier": 2,
+					"cell": {
+						"x": 5,
+						"y": 4
+					},
+					"isCore": true,
+					"priority": 2
+				},
+				{
+					"key": "DA_Vladimir19",
+					"items": [
+						"DA_AdaptiveHelm",
+						"DA_BlueBuff",
+						"DA_Morellonomicon"
+					],
+					"tier": 2,
+					"cell": {
+						"x": 4,
+						"y": 2
+					},
+					"isCore": true,
+					"priority": 3
+				},
+				{
+					"key": "DA_Smeech19",
+					"items": [
+						"DA_Bloodthirster",
+						"DA_SteraksGage",
+						"DA_TitansResolve"
+					],
+					"tier": 2,
+					"cell": {
+						"x": 6,
+						"y": 1
+					},
+					"isCore": false,
+					"priority": null
+				}
+			],
+			"traits": [
+				{
+					"key": "DA_Jazz19",
+					"style": 3,
+					"numUnits": 3
+				},
+				{
+					"key": "DA_Virtuosos19",
+					"style": 3,
+					"numUnits": 4
+				},
+				{
+					"key": "DA_Heartsteel19",
+					"style": 1,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_RnB19",
+					"style": 1,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Frontman19",
+					"style": 1,
+					"numUnits": 2
+				},
+				{
+					"key": "DA_Encore19",
+					"style": 1,
+					"numUnits": 2
+				},
+				{
+					"key": "DA_Bodyguard19",
+					"style": 1,
+					"numUnits": 2
+				},
+				{
+					"key": "DA_Arcanist19",
+					"style": 1,
+					"numUnits": 2
+				},
+				{
+					"key": "DA_Hitmaker19",
+					"style": 0,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Mosher19",
+					"style": 0,
+					"numUnits": 1
+				}
+			],
+			"badge": [
+				{
+					"key": "difficulty",
+					"value": 2
+				},
+				{
+					"key": "tempo",
+					"value": null
+				},
+				{
+					"key": "reroll",
+					"value": 8
+				},
+				{
+					"key": "honey",
+					"value": false
+				},
+				{
+					"key": "ppm",
+					"value": "high"
+				}
+			],
+			"stat": {
+				"originHash": "88cfcc62547738bdb48a58bc45c60bc7",
+				"labelNumber": 1,
+				"opTier": "OP",
+				"opScore": 5.239246840954405,
+				"deck": {
+					"totalCount": 4772644,
+					"compsCount": 138917,
+					"avgPlacement": 2.7,
+					"winCount": 40511,
+					"top4Count": 118746,
+					"winRate": 0.2916,
+					"top4Rate": 0.8548,
+					"pickRate": 0.029106926894191143
+				},
+				"label": {
+					"totalCount": 4772644,
+					"compsCount": 352137,
+					"avgPlacement": 3.68,
+					"winCount": 73773,
+					"top4Count": 228119,
+					"winRate": 0.2095,
+					"top4Rate": 0.6478,
+					"pickRate": 0.07378237304102296
+				},
+				"representative": true
+			}
+		},
+		{
+			"id": "a7bbb81dc0861fb3133bfed3950b6749",
+			"name": {
+				"en_US": "Juggernaut Vayne"
+			},
+			"units": [
+				{
+					"key": "DA_Gnar19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Olaf19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Taric19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Graves19",
+					"items": [
+						"DA_HandOfJustice",
+						"DA_SteraksGage",
+						"DA_StrikersFlail"
+					],
+					"tier": 2,
+					"cell": null,
+					"isCore": true,
+					"priority": 2
+				},
+				{
+					"key": "DA_Vayne19",
+					"items": [
+						"DA_GuinsoosRageblade",
+						"DA_KrakensFury",
+						"DA_LastWhisper"
+					],
+					"tier": 2,
+					"cell": null,
+					"isCore": true,
+					"priority": 1
+				},
+				{
+					"key": "DA_Yorick19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Zac19",
+					"items": [
+						"DA_GargoyleStoneplate",
+						"DA_SpiritVisage",
+						"DA_WarmogsArmor"
+					],
+					"tier": 2,
+					"cell": null,
+					"isCore": true,
+					"priority": 3
+				},
+				{
+					"key": "DA_Pyke19",
+					"items": [
+						"DA_EdgeOfNight",
+						"DA_HandOfJustice",
+						"DA_SteraksGage"
+					],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_TwistedFate19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				}
+			],
+			"traits": [
+				{
+					"key": "DA_TwistedFate19_UniqueTrait",
+					"style": 4,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Trickshot19",
+					"style": 3,
+					"numUnits": 3
+				},
+				{
+					"key": "DA_Juggernaut19",
+					"style": 3,
+					"numUnits": 4
+				},
+				{
+					"key": "DA_Renegade19",
+					"style": 1,
+					"numUnits": 2
+				},
+				{
+					"key": "DA_Pentakill19",
+					"style": 1,
+					"numUnits": 3
+				},
+				{
+					"key": "DA_OceanSong19",
+					"style": 1,
+					"numUnits": 3
+				},
+				{
+					"key": "DA_DemonVision19",
+					"style": 1,
+					"numUnits": 3
+				}
+			],
+			"badge": [
+				{
+					"key": "difficulty",
+					"value": 2
+				},
+				{
+					"key": "tempo",
+					"value": null
+				},
+				{
+					"key": "reroll",
+					"value": null
+				},
+				{
+					"key": "honey",
+					"value": false
+				},
+				{
+					"key": "ppm",
+					"value": "high"
+				}
+			],
+			"stat": {
+				"originHash": "a7bbb81dc0861fb3133bfed3950b6749",
+				"labelNumber": 2,
+				"opTier": "OP",
+				"opScore": 2.211981450952554,
+				"deck": {
+					"totalCount": 4772644,
+					"compsCount": 84456,
+					"avgPlacement": 3.25,
+					"winCount": 13477,
+					"top4Count": 65443,
+					"winRate": 0.1596,
+					"top4Rate": 0.7749,
+					"pickRate": 0.01769585160762043
+				},
+				"label": {
+					"totalCount": 4772644,
+					"compsCount": 220285,
+					"avgPlacement": 3.93,
+					"winCount": 29316,
+					"top4Count": 136791,
+					"winRate": 0.1331,
+					"top4Rate": 0.621,
+					"pickRate": 0.046155757689029395
+				},
+				"representative": true
+			}
+		},
+		{
+			"id": "087f00f41bd869249b2d86386abadedb",
+			"name": {
+				"en_US": "Bodyguard Jax"
+			},
+			"units": [
+				{
+					"key": "DA_Kennen19",
+					"items": [],
+					"tier": 3,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Lillia19",
+					"items": [],
+					"tier": 3,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Jax19",
+					"items": [
+						"DA_Bloodthirster",
+						"DA_SpearOfShojin",
+						"DA_TitansResolve"
+					],
+					"tier": 3,
+					"cell": null,
+					"isCore": true,
+					"priority": 1
+				},
+				{
+					"key": "DA_Nasus19",
+					"items": [
+						"DA_Crownguard",
+						"DA_SpiritVisage",
+						"DA_WarmogsArmor"
+					],
+					"tier": 3,
+					"cell": null,
+					"isCore": true,
+					"priority": 3
+				},
+				{
+					"key": "DA_Seraphine19_Indie",
+					"items": [
+						"DA_Morellonomicon",
+						"DA_SpearOfShojin",
+						"DA_VoidStaff"
+					],
+					"tier": 3,
+					"cell": null,
+					"isCore": true,
+					"priority": 2
+				},
+				{
+					"key": "DA_KSante19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Leona19",
+					"items": [],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				},
+				{
+					"key": "DA_Vi19",
+					"items": [
+						"DA_Bloodthirster",
+						"DA_SteraksGage",
+						"DA_TitansResolve"
+					],
+					"tier": 2,
+					"cell": null,
+					"isCore": false,
+					"priority": null
+				}
+			],
+			"traits": [
+				{
+					"key": "DA_EDM19",
+					"style": 5,
+					"numUnits": 2
+				},
+				{
+					"key": "DA_Bodyguard19",
+					"style": 5,
+					"numUnits": 6
+				},
+				{
+					"key": "DA_Seraphine19_IndieTrait",
+					"style": 4,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Heartsteel19",
+					"style": 1,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Swiftstriker19",
+					"style": 0,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_TrueDamage19",
+					"style": 0,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Manager19",
+					"style": 0,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Virtuosos19",
+					"style": 0,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_Juggernaut19",
+					"style": 0,
+					"numUnits": 1
+				},
+				{
+					"key": "DA_KDA19",
+					"style": 0,
+					"numUnits": 2
+				}
+			],
+			"badge": [
+				{
+					"key": "difficulty",
+					"value": 2
+				},
+				{
+					"key": "tempo",
+					"value": null
+				},
+				{
+					"key": "reroll",
+					"value": null
+				},
+				{
+					"key": "honey",
+					"value": false
+				},
+				{
+					"key": "ppm",
+					"value": "high"
+				}
+			],
+			"stat": {
+				"originHash": "087f00f41bd869249b2d86386abadedb",
+				"labelNumber": 7,
+				"opTier": "OP",
+				"opScore": 2.0545726854967605,
+				"deck": {
+					"totalCount": 4772644,
+					"compsCount": 47143,
+					"avgPlacement": 2.42,
+					"winCount": 17625,
+					"top4Count": 41925,
+					"winRate": 0.3739,
+					"top4Rate": 0.8893,
+					"pickRate": 0.009877753295657501
+				},
+				"label": {
+					"totalCount": 4772644,
+					"compsCount": 138572,
+					"avgPlacement": 2.42,
+					"winCount": 54399,
+					"top4Count": 121688,
+					"winRate": 0.3926,
+					"top4Rate": 0.8782,
+					"pickRate": 0.02903463991866982
+				},
+				"representative": true
+			}
+		}
+	]
+}

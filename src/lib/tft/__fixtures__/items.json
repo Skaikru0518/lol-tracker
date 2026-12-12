@@ -1,0 +1,30 @@
+{
+	"set": 19,
+	"version": "19.1c",
+	"data": [
+		{
+			"apiName": "DA_Deathblade",
+			"name": "Deathblade",
+			"category": "core",
+			"desc": "Gain 15% additional Attack Damage from all sources.?",
+			"unique": false,
+			"composition": [
+				"B.F. Sword",
+				"B.F. Sword"
+			],
+			"associatedTraits": []
+		},
+		{
+			"apiName": "DA_InfinityEdge",
+			"name": "Infinity Edge",
+			"category": "core",
+			"desc": "Gain Precision.<br><br>Precision: Ability damage can critically strike. Extra Precision grants 10% Critical Strike Damage.",
+			"unique": false,
+			"composition": [
+				"B.F. Sword",
+				"Sparring Gloves"
+			],
+			"associatedTraits": []
+		}
+	]
+}
