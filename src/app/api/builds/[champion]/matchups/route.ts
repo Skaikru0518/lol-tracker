@@ -2,7 +2,6 @@ import { buildsRoute, findInRole } from "@/lib/builds/request";
 import { sources } from "@/lib/builds/sources";
 import { type BuildMatchupsResponse } from "@/lib/validators/builds";
 
-// Up to ten OP.GG guides per request, so a tighter budget than the other builds routes
 export const GET = buildsRoute<BuildMatchupsResponse>(
 	"matchups",
 	async (query, slug) => {
