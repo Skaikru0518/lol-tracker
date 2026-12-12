@@ -19,12 +19,8 @@ async function getHandler(
 		}
 
 		const timelineData = await getMatchTimeline(id);
-		await prisma.matchTimeline.create({
-			data: {
-				matchId: id,
-				data: timelineData as any,
-			},
-		});
+		// upsert: two first visits at once would otherwise clash on the key
+		await prisma.matchTimeline.upsert({ where: { matchId: id }, update: {}, create: { matchId: id, data: timelineData as never } });
 		// Timelines are ~300 KB each and only opened for recent games; old ones are refetched on demand
 		await prisma.matchTimeline.deleteMany({ where: { updatedAt: { lt: new Date(Date.now() - TIMELINE_KEEP_MS) } } });
 		return NextResponse.json(timelineData);

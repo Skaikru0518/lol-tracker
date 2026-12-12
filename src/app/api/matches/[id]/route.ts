@@ -1,7 +1,7 @@
-import { getMatchById } from "@/lib/riot/matches";
 import { RiotApiError } from "@/lib/riot/riot";
 import { prisma } from "@/lib/server/db";
 import { projectedMatchSql, projectMatch } from "@/lib/match/projection";
+import { fetchAndStoreMatch } from "@/lib/match/store";
 import { NextRequest, NextResponse } from "next/server";
 import { withApiLog } from "@/lib/server/log";
 
@@ -16,18 +16,7 @@ async function getHandler(
 			return NextResponse.json(cached.data);
 		}
 
-		const matchData = await getMatchById(id);
-		await prisma.match.create({
-			data: {
-				matchId: id,
-				queueId: matchData.info.queueId,
-				gameMode: matchData.info.gameMode,
-				gameDuration: matchData.info.gameDuration,
-				gameCreation: BigInt(matchData.info.gameCreation),
-				data: matchData as any,
-			},
-		});
-		return NextResponse.json(projectMatch(matchData));
+		return NextResponse.json(projectMatch(await fetchAndStoreMatch(id)));
 	} catch (error) {
 		if (error instanceof RiotApiError) {
 			return NextResponse.json(
