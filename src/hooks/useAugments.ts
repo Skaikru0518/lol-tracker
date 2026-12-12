@@ -3,7 +3,7 @@ import { z } from "zod";
 import { HttpError, retryUnlessNotFound } from "@/lib/shared/http-error";
 import { GAME_DATA, iconUrl } from "./usePerks";
 
-const rawAugments = z.array(z.object({ id: z.number(), rarity: z.string(), augmentSmallIconPath: z.string() }));
+const rawAugments = z.array(z.object({ id: z.number(), rarity: z.string().nullish(), augmentSmallIconPath: z.string().nullish() }));
 
 interface AugmentInfo {
 	rarity: string;
@@ -17,7 +17,8 @@ export function useAugments(enabled: boolean) {
 		queryFn: async () => {
 			const res = await fetch(`${GAME_DATA}/v1/cherry-augments.json`);
 			if (!res.ok) throw new HttpError("Augment data unavailable", res.status);
-			return new Map<number, AugmentInfo>(rawAugments.parse(await res.json()).map((a) => [a.id, { rarity: a.rarity, icon: iconUrl(a.augmentSmallIconPath) }]));
+			const complete = rawAugments.parse(await res.json()).flatMap(({ id, rarity, augmentSmallIconPath: icon }) => (rarity && icon ? [[id, { rarity, icon: iconUrl(icon) }] as const] : []));
+			return new Map<number, AugmentInfo>(complete);
 		},
 		staleTime: Infinity,
 		gcTime: Infinity,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type CacheRow, createCache } from "@/lib/builds/cache";
+import { createCache } from "@/lib/builds/cache";
 import { getAppSetting, setAppSetting } from "@/lib/server/app-settings";
 import { type SkinSale, skinSaleSchema } from "@/lib/validators/skin-sales";
 
@@ -7,30 +7,22 @@ const SHOP_URL = "https://itemshop.gg/api/v1/shop/league-of-legends";
 const TIMEOUT_MS = 10_000;
 const SKIN_ID = /^item:skin:(\d+)$/;
 
-const rawShop = z.object({
-	data: z.object({
-		sections: z.array(
-			z.object({
-				upcoming: z.boolean(),
-				items: z.array(
-					z.object({
-						id: z.string(),
-						name: z.string(),
-						price: z.object({ amount: z.number().nullable(), currency: z.string().nullable(), regular: z.number().nullable() }),
-						availability: z.object({ from: z.iso.datetime().nullable(), until: z.iso.datetime().nullable() }),
-					}),
-				),
-			}),
-		),
-	}),
+const rawItem = z.object({
+	id: z.string(),
+	name: z.string(),
+	price: z.object({ amount: z.number().nullable(), currency: z.string().nullable(), regular: z.number().nullable() }),
+	availability: z.object({ from: z.iso.datetime({ offset: true }).nullable(), until: z.iso.datetime({ offset: true }).nullable() }),
 });
+
+const rawShop = z.object({ data: z.object({ sections: z.array(z.object({ upcoming: z.boolean(), items: z.array(z.unknown()) })) }) });
+const cacheRow = z.object({ data: z.unknown(), fetchedAt: z.number() });
 
 /** The discounted skins among everything in the shop, biggest discount first. */
 export function toSkinSales(raw: unknown): SkinSale[] {
 	return rawShop
 		.parse(raw)
 		.data.sections.filter((section) => !section.upcoming)
-		.flatMap((section) => section.items)
+		.flatMap((section) => section.items.flatMap((item) => rawItem.safeParse(item).data ?? []))
 		.flatMap(({ id, name, price: { amount, currency, regular }, availability: { from, until } }) => {
 			const skinId = Number(SKIN_ID.exec(id)?.[1]);
 			if (!skinId || currency !== "RP" || amount === null || regular === null || amount >= regular || !from || !until) return [];
@@ -60,7 +52,7 @@ async function fetchShop(): Promise<unknown> {
 const settingsCache = createCache({
 	get: async (key) => {
 		const row = await getAppSetting(key);
-		return row ? (JSON.parse(row) as CacheRow) : null;
+		return row ? (cacheRow.safeParse(JSON.parse(row)).data ?? null) : null;
 	},
 	set: (key, data, fetchedAt) => setAppSetting(key, JSON.stringify({ data, fetchedAt })),
 	deleteBefore: async () => 0,

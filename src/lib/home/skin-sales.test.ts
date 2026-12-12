@@ -40,6 +40,12 @@ describe("toSkinSales", () => {
 		expect(toSkinSales(shop([skin], { upcoming: true }))).toEqual([]);
 		expect(() => toSkinSales({ data: {} })).toThrow();
 	});
+
+	it("reads times with an offset and skips a malformed item instead of losing the whole list", () => {
+		const [skin] = items;
+		const offset = { ...skin, availability: { from: "2026-12-07T18:00:00+00:00", until: "2026-12-14T18:00:00+00:00" } };
+		expect(toSkinSales(shop([offset, { id: "item:skin:1", price: "free" }])).map((s) => s.endsAt)).toEqual([END]);
+	});
 });
 
 describe("loadSkinSales", () => {
