@@ -63,7 +63,6 @@ model RankedEntry {
   account Account @relation(fields: [puuid], references: [puuid])
 
   @@unique([puuid, queueType])
-  @@index([puuid])
 }
 
 model Match {
@@ -79,6 +78,7 @@ model Match {
   updatedAt DateTime @updatedAt
 
   @@index([gameCreation(sort: Desc)])
+  @@index([updatedAt])
 }
 
 model MatchTimeline {
@@ -103,7 +103,6 @@ model ChampionMastery {
   updatedAt DateTime @updatedAt
 
   @@unique([puuid, championId])
-  @@index([puuid])
 }
 
 model LPHistory {
@@ -120,7 +119,7 @@ model LPHistory {
 
   createdAt DateTime @default(now())
 
-  @@index([puuid, queueType])
+  @@index([puuid, queueType, createdAt])
 }
 
 model PlayerAchievement {
@@ -132,7 +131,6 @@ model PlayerAchievement {
   account Account @relation(fields: [puuid], references: [puuid])
 
   @@unique([puuid, achievementId])
-  @@index([puuid])
 }
 
 /// Milestone (scope "all") and seasonal (scope = season id) progress; tiers only go up.
