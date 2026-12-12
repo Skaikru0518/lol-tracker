@@ -1,7 +1,7 @@
 import { SHOW_BUILDS } from "@/lib/shared/features";
 
 /** Date shown under the policy title. */
-export const POLICY_UPDATED = "October 10, 2026";
+export const POLICY_UPDATED = "December 12, 2026";
 
 /** Policy text by section, in reading order; ids are the anchors the table of contents links to. */
 export const POLICY_SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
@@ -27,7 +27,7 @@ export const POLICY_SECTIONS: { id: string; title: string; body: React.ReactNode
 		body: (
 			<>
 				<p className="mb-3">
-					All data displayed on Summon.gg comes directly from the{" "}
+					Most data on Summon.gg comes directly from the{" "}
 					<span className="font-semibold">Riot Games API</span>. This is publicly available data
 					that Riot makes accessible to any registered developer. We collect and cache:
 				</p>
@@ -40,12 +40,16 @@ export const POLICY_SECTIONS: { id: string; title: string; body: React.ReactNode
 					<li><span className="font-medium">Live game</span> — current game info (if in a game)</li>
 					<li><span className="font-medium">LP history</span> — snapshots of ranked LP over time (tracked automatically)</li>
 				</ul>
-				{SHOW_BUILDS && (
-					<p className="mt-3">
-						The Builds pages are the exception: they show champion statistics from{" "}
-						<span className="font-semibold">OP.GG</span>. Nothing about you is sent to OP.GG.
-					</p>
-				)}
+				<p className="mt-3">
+					{SHOW_BUILDS && (
+						<>
+							The Builds pages show champion statistics and each champion&apos;s top players from{" "}
+							<span className="font-semibold">OP.GG</span>.{" "}
+						</>
+					)}
+					The skins on sale on the home page come from <span className="font-semibold">itemshop.gg</span>. We send
+					nothing about you to these sites.
+				</p>
 			</>
 		),
 	},
