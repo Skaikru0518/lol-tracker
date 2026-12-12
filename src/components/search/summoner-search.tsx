@@ -94,7 +94,7 @@ export default function SummonerSearch({
 							setInput(e.target.value);
 							setFocused(true);
 						}}
-						placeholder={SHOW_BUILDS ? "GameName#TAG or champion" : "GameName#TAG"}
+						placeholder={SHOW_BUILDS ? "Name#TAG or champion" : "GameName#TAG"}
 						autoFocus={autoFocus}
 						onFocus={() => setFocused(true)}
 						onBlur={() => setFocused(false)}
