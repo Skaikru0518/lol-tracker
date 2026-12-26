@@ -1,13 +1,12 @@
 import { prisma } from "@/lib/server/db";
-import { getAccountById } from "@/lib/riot/account";
+import { getAccountById, getAccountByPuuid } from "@/lib/riot/account";
 import { isRecent, revalidateInBackground } from "@/lib/server/cache-utils";
 import { type Account } from "@/lib/validators/summoner";
 import { likeLiteral } from "@/lib/summoner/search/search-query";
 
 const ACCOUNT_MAX_AGE_SECONDS = 600;
 
-async function fetchAndStoreAccount(gameName: string, tagLine: string): Promise<Account> {
-	const account = await getAccountById(gameName, tagLine);
+async function storeAccount(account: Account): Promise<Account> {
 	await prisma.account.upsert({
 		where: { puuid: account.puuid },
 		update: { gameName: account.gameName, tagLine: account.tagLine },
@@ -25,11 +24,11 @@ export function sameText(value: string) {
 export async function resolveAccount(gameName: string, tagLine: string): Promise<Account> {
 	// Riot IDs are case-insensitive; an exact match missed every differently cased URL and went to Riot
 	const cached = await prisma.account.findFirst({ where: { gameName: sameText(gameName), tagLine: sameText(tagLine) } });
-	if (!cached) return fetchAndStoreAccount(gameName, tagLine);
+	if (!cached) return storeAccount(await getAccountById(gameName, tagLine));
 
 	if (!isRecent(cached.updatedAt, ACCOUNT_MAX_AGE_SECONDS)) {
 		revalidateInBackground(async () => {
-			await fetchAndStoreAccount(gameName, tagLine);
+			await storeAccount(await getAccountByPuuid(cached.puuid));
 		});
 	}
 
